@@ -1,11 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
-import kitOrdersRouter, { parseKitOrder, kitOrderRecipients, parsePdDays, parseExtras, parseAssistantPlan } from "./kitOrders";
+import kitOrdersRouter, { parseKitOrder, kitOrderRecipients, parsePdDays, parseExtras, parseAssistantPlan, parseGrades, gradesLabel } from "./kitOrders";
 import { chooseMailTransport } from "../lib/mail";
 
 const valid = {
   kit: "school",
+  grades: [3, 5],
   quantity: 2,
   organization: "Roy-Hart CSD",
   contactName: "Pat Example",
@@ -25,6 +26,7 @@ describe("parseKitOrder", () => {
     assert.equal(r.ok, true);
     if (r.ok) {
       assert.equal(r.order.kit, "school");
+      assert.deepEqual(r.order.grades, [3, 5]);
       assert.equal(r.order.quantity, 2);
       assert.equal(r.order.poNumber, "PO-123");
     }
@@ -49,6 +51,29 @@ describe("parseKitOrder", () => {
       assert.equal(district.order.quantity, 1);
       assert.equal(district.order.promo, "FOUNDING-DISTRICT");
     }
+  });
+
+  it("accepts grade editions 3 to 6 in any shape and labels them", () => {
+    assert.deepEqual(parseGrades([5, "3", 3, 9, "x"]), [3, 5]);
+    assert.deepEqual(parseGrades("6, 4"), [4, 6]);
+    assert.deepEqual(parseGrades(5), [5]);
+    assert.deepEqual(parseGrades(undefined), []);
+    assert.equal(gradesLabel([5]), "Grade 5");
+    assert.equal(gradesLabel([3, 4, 6]), "Grades 3, 4, 6");
+    assert.equal(gradesLabel([]), "Not specified");
+  });
+
+  it("requires one grade for a classroom, at least one for a school, none for a district", () => {
+    assert.equal(parseKitOrder({ ...valid, kit: "classroom", grades: [4] }).ok, true);
+    assert.equal(parseKitOrder({ ...valid, kit: "classroom", grades: [] }).ok, false);
+    assert.equal(parseKitOrder({ ...valid, kit: "classroom", grades: [3, 4] }).ok, false);
+    assert.equal(parseKitOrder({ ...valid, kit: "classroom", grades: "5" }).ok, true);
+    const r = parseKitOrder({ ...valid, grades: [] });
+    assert.equal(r.ok, false);
+    assert.equal(!r.ok && r.error, "Please choose at least one grade edition.");
+    const district = parseKitOrder({ ...valid, kit: "district", address: "", payment: "quote", grades: undefined });
+    assert.equal(district.ok, true);
+    if (district.ok) assert.deepEqual(district.order.grades, []);
   });
 
   it("accepts the professional-development add-on only as 2 or 3 days", () => {

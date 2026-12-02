@@ -3,12 +3,13 @@ import { useSearch } from 'wouter';
 import { ButtonLink, Container, Eyebrow, Heading, Section } from '@/components/ui';
 import { BrainMark } from '@/components/KitArt';
 import { ContactEmail } from '@/components/ContactEmail';
-import { SITE, assistantPlan, kitById, pdOption } from '@/config';
+import { SITE, assistantPlan, gradesLabel, kitById, parseGrades, pdOption } from '@/config';
 
 export default function Thanks() {
   const params = new URLSearchParams(useSearch());
   const reference = params.get('ref');
   const kit = kitById(params.get('kit'));
+  const grades = parseGrades(params.get('grade'));
   const pd = pdOption(params.get('pd'));
   const assistant = assistantPlan(params.get('assistant'));
   const payment = params.get('payment');
@@ -24,7 +25,7 @@ export default function Thanks() {
   const next = fromStripe
     ? 'We will email your receipt and reach out within two school days to arrange shipping and set up your hub accounts.'
     : payment === 'card'
-      ? 'We will email a secure checkout link within two school days. Your kit ships as soon as payment clears.'
+      ? 'We will email a secure checkout link within two school days. Your program ships as soon as payment clears.'
       : payment === 'purchase_order'
         ? 'We will email a formal quote and invoice within two school days, along with a W-9 for your business office.'
         : 'We will email a quote within two school days. Reply to that email with any questions.';
@@ -45,8 +46,14 @@ export default function Thanks() {
           <dl className="mx-auto mt-8 grid max-w-md gap-3 rounded-2xl border border-cocoa/10 bg-paper p-6 text-left shadow-card">
             {kit && (
               <div className="flex justify-between gap-4">
-                <dt className="text-cocoa-soft">Kit</dt>
+                <dt className="text-cocoa-soft">Program</dt>
                 <dd className="font-bold text-cocoa">{kit.name}</dd>
+              </div>
+            )}
+            {grades.length > 0 && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-cocoa-soft">Grade {grades.length === 1 ? 'edition' : 'editions'}</dt>
+                <dd className="font-semibold text-cocoa">{gradesLabel(grades)}</dd>
               </div>
             )}
             {pd && (

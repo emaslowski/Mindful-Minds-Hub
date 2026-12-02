@@ -1,22 +1,27 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearch } from 'wouter';
 import { Check as CheckIcon, Minus } from 'lucide-react';
 
 import { ButtonLink, Container, Eyebrow, Heading, Section } from '@/components/ui';
 import { KIT_ART } from '@/components/KitArt';
 import { ContactEmail } from '@/components/ContactEmail';
 import { AssistantAddOn } from '@/components/AssistantAddOn';
+import { GradePanel, GradeTabs } from '@/components/GradeEditions';
+import { YearAtAGlance } from '@/components/YearAtAGlance';
 import { FoundingOffer, PdAddOn, PricingGrid } from '@/components/Pricing';
-import { ASSISTANT, EXTRAS, KITS, KIT_PARTS, PD, SITE, formatPrice } from '@/config';
+import { ASSISTANT, EXTRAS, KITS, KIT_PARTS, PD, PROGRAM, SITE, formatPrice, gradeEdition, parseGrades, type Grade } from '@/config';
 
 const pdCell = `Add-on, from ${formatPrice(PD.options[0].price)}`;
 
 type Cell = true | false | string;
 
 const COMPARISON: { label: string; cells: Record<string, Cell> }[] = [
-  { label: 'Teacher manual (print + PDF)', cells: { classroom: '1', school: '10', district: 'Per classroom' } },
-  { label: 'Lesson slide decks (PowerPoint + Google Slides)', cells: { classroom: true, school: true, district: true } },
-  { label: 'Student workbooks', cells: { classroom: '35', school: '350', district: 'Per student' } },
+  { label: 'Grade editions (3, 4, 5, 6)', cells: { classroom: 'One', school: 'Any mix', district: 'All four' } },
+  { label: `Teacher’s Manual, Four-Unit Edition (print + PDF)`, cells: { classroom: '1', school: '10', district: 'Per classroom' } },
+  { label: `Lesson slides, all ${PROGRAM.lessonCount} lessons (PowerPoint + Google Slides)`, cells: { classroom: true, school: true, district: true } },
+  { label: 'Student workbooks (four per student)', cells: { classroom: '35 students', school: '350 students', district: 'Per student' } },
   { label: `Extra workbooks (${EXTRAS[0].unit}) / extra manual`, cells: { classroom: `${formatPrice(EXTRAS[0].price)} / ${formatPrice(EXTRAS[1].price)}`, school: `${formatPrice(EXTRAS[0].price)} / ${formatPrice(EXTRAS[1].price)}`, district: 'Included in quote' } },
+  { label: 'Lesson printables library', cells: { classroom: true, school: true, district: true } },
   { label: `Hub access (${SITE.accessMonths} months)`, cells: { classroom: '1 class', school: 'Whole school', district: 'District-wide' } },
   { label: 'Site Assistant (AI helper for teachers)', cells: { classroom: `Add-on, from ${formatPrice(ASSISTANT.plans[0].price)}`, school: `Add-on, from ${formatPrice(ASSISTANT.plans[0].price)}`, district: 'Add-on, quoted' } },
   { label: 'Teacher accounts', cells: { classroom: '1', school: 'Up to 10', district: 'Unlimited' } },
@@ -36,11 +41,24 @@ function CellValue({ value }: { value: Cell }) {
   return <span className="font-semibold text-cocoa">{value}</span>;
 }
 
+const DEFAULT_GRADE: Grade = 5;
+
+/** Programs & pricing: the grade editions, the year, the three programs and the add-ons. */
 export default function Kits() {
+  const search = useSearch();
+  const [grade, setGrade] = useState<Grade>(() => parseGrades(new URLSearchParams(search).get('grade'))[0] ?? DEFAULT_GRADE);
+  const edition = gradeEdition(grade) ?? gradeEdition(DEFAULT_GRADE)!;
+
+  // "/programs?grade=3" from a grade card selects that tab, also when already on the page.
   useEffect(() => {
-    document.title = `Kits & pricing — ${SITE.name}`;
+    const fromUrl = parseGrades(new URLSearchParams(search).get('grade'))[0];
+    if (fromUrl) setGrade(fromUrl);
+  }, [search]);
+
+  useEffect(() => {
+    document.title = `Programs & pricing — ${SITE.name}`;
     return () => {
-      document.title = `${SITE.name} — Learning Kits for Schools`;
+      document.title = `${SITE.name} — Full-Year Wellness Programs for Grades 3–6`;
     };
   }, []);
 
@@ -48,40 +66,90 @@ export default function Kits() {
     <>
       <Section className="pb-8">
         <Container className="text-center">
-          <Eyebrow>Kits & pricing</Eyebrow>
-          <Heading as="h1" className="mt-2">The Brightside Wellness Learning Kit</Heading>
+          <Eyebrow>Programs & pricing</Eyebrow>
+          <Heading as="h1" className="mt-2">Full-year programs, by grade</Heading>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-cocoa-soft">
-            One curriculum, three ways to buy it: as a teacher, as a school, or as a district.
-            Every kit ships with the same four parts; the difference is how many teachers and
-            students it covers and how much support comes with it. On-site professional
-            development and the Site Assistant can be added to any of them.
+            One curriculum for the whole school year, in an edition for each of grades 3 to 6, and
+            three ways to buy it: as a teacher, as a school, or as a district. Every program ships with
+            the same four parts; the difference is how many teachers, students and grade editions it
+            covers and how much support comes with it.
+          </p>
+        </Container>
+      </Section>
+
+      {/* Grade editions */}
+      <Section id="grades" className="scroll-mt-20 pt-0">
+        <Container>
+          <div className="mx-auto max-w-2xl text-center">
+            <Eyebrow>Step one</Eyebrow>
+            <Heading className="mt-2">Choose your grade edition</Heading>
+            <p className="mt-4 text-lg text-cocoa-soft">
+              Pick a grade to see its standards and teaching notes. Your choice carries through to the
+              order form.
+            </p>
+            <GradeTabs value={grade} onChange={setGrade} className="mt-6" />
+          </div>
+          <div className="mt-8">
+            <GradePanel edition={edition} />
+          </div>
+        </Container>
+      </Section>
+
+      {/* The year */}
+      <Section id="year" className="scroll-mt-20 bg-paper/70">
+        <Container>
+          <div className="mx-auto max-w-2xl text-center">
+            <Eyebrow>The year at a glance</Eyebrow>
+            <Heading className="mt-2">{PROGRAM.unitCount} units, {PROGRAM.lessonCount} lessons, {PROGRAM.weeks} weeks</Heading>
+            <p className="mt-4 text-lg text-cocoa-soft">{PROGRAM.summary}</p>
+          </div>
+          <div className="mt-10">
+            <YearAtAGlance detailed />
+          </div>
+          <p className="mt-6 text-center text-sm text-cocoa-soft">
+            Each unit also opens with a launch lesson and closes with two Studio work days and a two-day spiral review that ends in the Exit the Class Ticket.
           </p>
         </Container>
       </Section>
 
       {/* Product gallery */}
-      <Container>
-        <div className="grid gap-4 sm:grid-cols-4">
-          {KIT_PARTS.map((part, i) => {
-            const Art = KIT_ART[part.key];
-            return (
-              <figure
-                key={part.key}
-                className={['rounded-xl border border-cocoa/10 p-4', ['bg-sage-soft', 'bg-mustard-soft', 'bg-peach-soft', 'bg-cream-deep'][i]].join(' ')}
-              >
-                <div className="aspect-square">
-                  <Art />
-                </div>
-                <figcaption className="mt-2 text-center font-display font-semibold text-cocoa">{part.title}</figcaption>
-              </figure>
-            );
-          })}
-        </div>
-      </Container>
+      <Section className="pb-0">
+        <Container>
+          <div className="mx-auto max-w-2xl text-center">
+            <Eyebrow>In every program</Eyebrow>
+            <Heading className="mt-2">The four parts</Heading>
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-4">
+            {KIT_PARTS.map((part, i) => {
+              const Art = KIT_ART[part.key];
+              return (
+                <figure
+                  key={part.key}
+                  className={['rounded-xl border border-cocoa/10 p-4', ['bg-sage-soft', 'bg-mustard-soft', 'bg-peach-soft', 'bg-cream-deep'][i]].join(' ')}
+                >
+                  <div className="aspect-square">
+                    <Art />
+                  </div>
+                  <figcaption className="mt-2 text-center font-display font-semibold text-cocoa">{part.title}</figcaption>
+                  <p className="mt-1 text-center text-xs text-cocoa-soft">{part.short}</p>
+                </figure>
+              );
+            })}
+          </div>
+        </Container>
+      </Section>
 
       <Section id="pricing" className="scroll-mt-20">
         <Container>
-          <PricingGrid />
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <Eyebrow>Step two</Eyebrow>
+            <Heading className="mt-2">Pick the program that fits you</Heading>
+            <p className="mt-4 text-lg text-cocoa-soft">
+              Prices are for the full school year. The {edition.name} edition is selected; you can
+              change it or add more grades on the order form.
+            </p>
+          </div>
+          <PricingGrid grades={[grade]} />
           <div className="mt-10">
             <FoundingOffer />
           </div>
@@ -100,7 +168,7 @@ export default function Kits() {
         <Container>
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow>Side by side</Eyebrow>
-            <Heading className="mt-2">What each kit includes</Heading>
+            <Heading className="mt-2">What each program includes</Heading>
           </div>
           <div className="mt-10 overflow-x-auto rounded-2xl border border-cocoa/10 bg-paper shadow-card">
             <table className="w-full min-w-[640px] text-left text-[15px]">
@@ -145,8 +213,8 @@ export default function Kits() {
             <Eyebrow>Materials sold separately</Eyebrow>
             <Heading className="mt-3">Need extra workbooks or another manual?</Heading>
             <p className="mt-4 text-lg text-cocoa-soft">
-              Add these to any kit order, or order them on their own for a new class, a new teacher
-              or next year's students.
+              Add these to any program order, or order them on their own for a new class, a new teacher
+              or next year's students. Tell us the grade edition in the order notes.
             </p>
           </div>
           <div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
@@ -165,7 +233,7 @@ export default function Kits() {
                     </p>
                     <p className="mt-2 text-sm text-cocoa-soft">{x.blurb}</p>
                     <div className="mt-4">
-                      <ButtonLink href={`/order?kit=classroom&${x.id}=1`} variant="dark">Add to an order</ButtonLink>
+                      <ButtonLink href={`/order?kit=classroom&grade=${grade}&${x.id}=1`} variant="dark">Add to an order</ButtonLink>
                     </div>
                   </div>
                 </article>
@@ -173,7 +241,7 @@ export default function Kits() {
             })}
           </div>
           <p className="mt-6 text-center text-sm text-cocoa-soft">
-            Prices are per unit before shipping. Slide decks and hub access are included with every kit and are not sold separately.
+            Prices are per unit before shipping. Slide decks and hub access are included with every program and are not sold separately.
           </p>
         </Container>
       </Section>
@@ -185,11 +253,12 @@ export default function Kits() {
             <Eyebrow>For teachers</Eyebrow>
             <h3 className="mt-3 font-display text-3xl font-bold text-cocoa">Buying for your own classroom?</h3>
             <p className="mt-3 text-cocoa/80">
-              The Classroom Kit is {formatPrice(KITS[0].price)} and you can pay by card today. It ships
-              to your school, and your class gets its own hub access the same week.
+              The Classroom Program is {formatPrice(KITS[0].price)} for the full school year in the
+              edition for your grade, and you can pay by card today. It ships to your school, and your
+              class gets its own hub access the same week.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <ButtonLink href="/order?kit=classroom" variant="dark" size="lg">Order a Classroom Kit</ButtonLink>
+              <ButtonLink href={`/order?kit=classroom&grade=${grade}`} variant="dark" size="lg">Order a {edition.name} Classroom Program</ButtonLink>
             </div>
           </div>
           <div className="lg:order-1">
@@ -205,6 +274,7 @@ export default function Kits() {
                 'Everything arrives at your school within 5 business days',
                 'Hub accounts for you and your students, with Google sign-in',
                 'Scripted lessons and slides, so your first lesson can be next week',
+                'A year of lessons planned for you: two a week, every week',
                 'Ask about PD: a 2-day institute can train your whole building',
               ].map((t) => (
                 <li key={t} className="flex gap-3">
@@ -234,6 +304,7 @@ export default function Kits() {
                 'W-9 and vendor registration forms on request',
                 'Card and ACH payments through a secure checkout',
                 'Ships to one address per school, or one central warehouse',
+                'Every grade edition, matched to each participating classroom',
                 'Hub accounts created from a roster spreadsheet you send us',
                 `On-site professional development (${PD.options[0].days} or ${PD.options[1].days} days) on the same quote`,
               ].map((t) => (
@@ -248,8 +319,9 @@ export default function Kits() {
             <Eyebrow tone="mustard">Let's talk</Eyebrow>
             <h3 className="mt-3 font-display text-3xl font-bold">Need a quote for several schools?</h3>
             <p className="mt-3 text-cream/80">
-              Tell us how many schools, teachers and students you would like to include, and whether
-              you want professional development on site, and we will send a quote within two school days.
+              Tell us how many schools, teachers and students you would like to include, which grades,
+              and whether you want professional development on site, and we will send a quote within
+              two school days.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink href="/order?kit=district" variant="secondary" size="lg">Request a district quote</ButtonLink>

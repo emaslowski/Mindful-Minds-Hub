@@ -36,6 +36,7 @@ export default function App() {
       <main className="flex-1">
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/programs" component={Kits} />
           <Route path="/kits" component={Kits} />
           <Route path="/order" component={Order} />
           <Route path="/thanks" component={Thanks} />

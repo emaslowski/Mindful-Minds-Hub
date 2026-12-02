@@ -60,7 +60,7 @@ export default function SchoolLogin() {
       setSchool(saved.school);
     }
     return () => {
-      document.title = `${SITE.name} — Learning Kits for Schools`;
+      document.title = `${SITE.name} — Full-Year Wellness Programs for Grades 3–6`;
     };
   }, []);
 
@@ -105,7 +105,7 @@ export default function SchoolLogin() {
           <Eyebrow>Already a Brightside school?</Eyebrow>
           <Heading as="h1" className="mt-2">Your school's hub and printables</Heading>
           <p className="mt-4 max-w-xl text-lg text-cocoa-soft">
-            Every school that buys a kit gets its own private hub address and the printables for every lesson.
+            Every school that buys a program gets its own private hub address and the printables for every lesson.
             Enter the access code from your welcome email to get your links and your downloads.
           </p>
 
@@ -188,7 +188,7 @@ export default function SchoolLogin() {
                 </p>
               )}
               <p className="mt-4 text-sm text-cocoa-soft">
-                The code is in the welcome email we sent when your kit shipped. Try <span className="font-mono">BRIGHT-DEMO</span> to see the demo hub.
+                The code is in the welcome email we sent when your program shipped. Try <span className="font-mono">BRIGHT-DEMO</span> to see the demo hub.
               </p>
             </form>
           )}
@@ -206,7 +206,7 @@ export default function SchoolLogin() {
           </ul>
           <ContactEmail subject="School access code" tone="dark" className="mt-6" />
           <p className="mt-6 border-t border-cream/15 pt-5 text-sm text-cream/70">
-            Not a Brightside school yet? <a href="/kits" className="font-semibold text-mustard underline-offset-4 hover:underline">See the kits</a>.
+            Not a Brightside school yet? <a href="/programs" className="font-semibold text-mustard underline-offset-4 hover:underline">See the programs</a>.
           </p>
         </aside>
       </Container>

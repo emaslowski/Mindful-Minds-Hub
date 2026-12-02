@@ -4,7 +4,11 @@ import { CreditCard, FileText, MessageSquareQuote } from 'lucide-react';
 import clsx from 'clsx';
 
 import { Button, ButtonLink, Container, Eyebrow, Heading, Section } from '@/components/ui';
-import { ASSISTANT, EXTRAS, KITS, LAUNCH_OFFER, PD, SITE, assistantPlan, formatPrice, kitById, pdOption, pdPresenter, type AssistantPlanId, type ExtraId, type KitId, type PdDays } from '@/config';
+import {
+  ASSISTANT, EXTRAS, GRADE_EDITIONS, KITS, LAUNCH_OFFER, PD, PROGRAM, SITE,
+  assistantPlan, formatPrice, gradesLabel, kitById, parseGrades, pdOption, pdPresenter,
+  type AssistantPlanId, type ExtraId, type Grade, type KitId, type PdDays,
+} from '@/config';
 
 type PaymentMethod = 'card' | 'purchase_order' | 'quote';
 
@@ -16,6 +20,8 @@ const PAYMENT_OPTIONS: { id: PaymentMethod; icon: typeof CreditCard; title: stri
 
 interface FormState {
   kit: KitId;
+  /** Grade editions in the order. */
+  grades: Grade[];
   quantity: number;
   organization: string;
   contactName: string;
@@ -77,6 +83,7 @@ export default function Order() {
     const params = new URLSearchParams(search);
     return {
       kit: kitById(params.get('kit'))?.id ?? 'school',
+      grades: parseGrades(params.get('grade') ?? params.get('grades')),
       pdDays: parsePdDays(params.get('pd')),
       extras: {
         workbooks: clampQty(params.get('workbooks')),
@@ -88,6 +95,7 @@ export default function Order() {
 
   const [form, setForm] = useState<FormState>({
     kit: initial.kit,
+    grades: initial.grades,
     quantity: 1,
     organization: '',
     contactName: '',
@@ -115,6 +123,7 @@ export default function Order() {
     setForm((f) => ({
       ...f,
       kit: initial.kit,
+      grades: initial.grades.length ? initial.grades : f.grades,
       pdDays: initial.pdDays || f.pdDays,
       assistant: initial.assistant || f.assistant,
       payment: initial.kit === 'district' ? 'quote' : f.payment,
@@ -122,14 +131,15 @@ export default function Order() {
   }, [initial]);
 
   useEffect(() => {
-    document.title = `Order a kit — ${SITE.name}`;
+    document.title = `Order a program — ${SITE.name}`;
     return () => {
-      document.title = `${SITE.name} — Learning Kits for Schools`;
+      document.title = `${SITE.name} — Full-Year Wellness Programs for Grades 3–6`;
     };
   }, []);
 
   const kit = kitById(form.kit)!;
   const isDistrict = kit.id === 'district';
+  const isClassroom = kit.id === 'classroom';
   const offer = isDistrict && LAUNCH_OFFER.enabled ? LAUNCH_OFFER : null;
   const pd = pdOption(form.pdDays);
   const kitSubtotal = kit.price === null ? null : kit.price * Math.max(1, form.quantity);
@@ -137,6 +147,7 @@ export default function Order() {
   const extrasSubtotal = extraLines.reduce((sum, l) => sum + l.subtotal, 0);
   const assistant = assistantPlan(form.assistant);
   const total = kitSubtotal === null ? null : kitSubtotal + (pd?.price ?? 0) + extrasSubtotal + (assistant?.price ?? 0);
+  const gradesMissing = !isDistrict && form.grades.length === 0;
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -146,8 +157,21 @@ export default function Order() {
     setForm((f) => ({ ...f, extras: { ...f.extras, [id]: clampQty(value) } }));
   }
 
+  function toggleGrade(g: Grade) {
+    setForm((f) => {
+      const grades = f.grades.includes(g) ? f.grades.filter((x) => x !== g) : [...f.grades, g].sort((a, b) => a - b);
+      return { ...f, grades };
+    });
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (gradesMissing) {
+      setStatus('error');
+      setError(isClassroom ? 'Please choose the grade edition for your class.' : 'Please choose at least one grade edition.');
+      document.getElementById('grades-legend')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     setStatus('sending');
     setError(null);
     try {
@@ -159,6 +183,7 @@ export default function Order() {
       const data = (await res.json().catch(() => ({}))) as { error?: string; reference?: string; emailed?: boolean };
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong. Please try again.');
       const q = new URLSearchParams({ ref: data.reference ?? '', kit: kit.id, payment: form.payment });
+      if (form.grades.length) q.set('grade', form.grades.join(','));
       if (pd) q.set('pd', String(pd.days));
       if (assistant) q.set('assistant', assistant.id);
       if (data.emailed === false) q.set('emailed', '0');
@@ -169,9 +194,10 @@ export default function Order() {
     }
   }
 
-  const mailtoFallback = `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(`Kit order: ${kit.name}`)}&body=${encodeURIComponent(
+  const mailtoFallback = `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(`Program order: ${kit.name}`)}&body=${encodeURIComponent(
     [
-      `Kit: ${kit.name}`,
+      `Program: ${kit.name}`,
+      `Grade editions: ${gradesLabel(form.grades)}`,
       `Quantity: ${form.quantity}`,
       `Professional development: ${pd ? `${pd.days} days on site (${form.pdTiming || 'dates TBD'})` : 'none'}`,
       `Extra materials: ${extraLines.length ? extraLines.map((l) => `${l.qty} × ${l.name} (${l.unit})`).join(', ') : 'none'}`,
@@ -189,7 +215,7 @@ export default function Order() {
     <Section className="pt-10">
       <Container className="grid gap-10 lg:grid-cols-[1fr_380px]">
         <div>
-          <Eyebrow>Order a kit</Eyebrow>
+          <Eyebrow>Order a program</Eyebrow>
           <Heading as="h1" className="mt-2">Tell us about your classroom, school or district</Heading>
           <p className="mt-4 max-w-xl text-lg text-cocoa-soft">
             Fill in the form and we will confirm by email within two school days with a quote,
@@ -197,9 +223,12 @@ export default function Order() {
           </p>
 
           <form onSubmit={onSubmit} className="mt-10 space-y-10" noValidate>
-            {/* Kit */}
+            {/* Program */}
             <fieldset>
-              <legend className="font-display text-2xl font-semibold text-cocoa">1. Choose a kit</legend>
+              <legend className="font-display text-2xl font-semibold text-cocoa">1. Choose a program</legend>
+              <p className="mt-2 max-w-xl text-cocoa-soft">
+                Every program is the full school year: {PROGRAM.unitCount} units, {PROGRAM.lessonCount} lessons, two a week.
+              </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {KITS.map((k) => (
                   <label key={k.id} className={choiceCls(form.kit === k.id)}>
@@ -211,12 +240,15 @@ export default function Order() {
                       onChange={() => {
                         set('kit', k.id);
                         if (k.id === 'district') set('payment', 'quote');
+                        // A classroom covers one grade: keep the first one chosen.
+                        if (k.id === 'classroom') setForm((f) => ({ ...f, kit: k.id, grades: f.grades.slice(0, 1) }));
                       }}
                       className="sr-only"
                     />
                     <span className="block font-display text-lg font-semibold text-cocoa">{k.name}</span>
                     <span className="block text-sm text-cocoa-soft">{k.audience}</span>
                     <span className="mt-2 block font-display text-xl font-semibold text-cocoa">{formatPrice(k.price)}</span>
+                    <span className="block text-xs text-cocoa-soft">{k.price === null ? k.priceNote : 'full school year'}</span>
                     {k.id === 'district' && LAUNCH_OFFER.enabled && (
                       <span className="mt-1 block text-sm font-semibold text-coral">First district: {LAUNCH_OFFER.discountPercent}% off</span>
                     )}
@@ -225,7 +257,7 @@ export default function Order() {
               </div>
               {!isDistrict && (
                 <div className="mt-4 max-w-xs">
-                  <Field label="Quantity" htmlFor="quantity" hint="One kit per classroom (Classroom Kit) or per building (School Kit).">
+                  <Field label={isClassroom ? 'Number of classrooms' : 'Number of buildings'} htmlFor="quantity" hint={isClassroom ? 'One Classroom Program per class.' : 'One School Program per building (up to 10 classrooms each).'}>
                     <input
                       id="quantity"
                       type="number"
@@ -253,9 +285,48 @@ export default function Order() {
               )}
             </fieldset>
 
+            {/* Grade editions */}
+            <fieldset>
+              <legend id="grades-legend" className="font-display text-2xl font-semibold text-cocoa">
+                2. Which grade {isClassroom ? 'edition' : 'editions'}?
+                {!isDistrict && <span className="text-coral"> *</span>}
+              </legend>
+              <p className="mt-2 max-w-xl text-cocoa-soft">
+                {isClassroom
+                  ? 'Choose the edition written for your class. Each edition has the same four units with grade-level labels, standards and teaching notes.'
+                  : isDistrict
+                    ? 'A District License includes all four editions. Tick the grades you plan to start with, if you know them.'
+                    : 'Tick every grade you are buying for. Each teacher receives the manual, slides and workbooks for their own grade.'}
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {GRADE_EDITIONS.map((g) => {
+                  const selected = form.grades.includes(g.grade);
+                  return (
+                    <label key={g.grade} className={choiceCls(selected)}>
+                      <input
+                        type={isClassroom ? 'radio' : 'checkbox'}
+                        name="grade"
+                        value={g.grade}
+                        checked={selected}
+                        onChange={() => (isClassroom ? set('grades', [g.grade]) : toggleGrade(g.grade))}
+                        className="sr-only"
+                      />
+                      <span className="block font-display text-2xl font-bold text-cocoa">{g.name}</span>
+                      <span className="mt-1 block text-xs leading-snug text-cocoa-soft">{g.standards[0]}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              {gradesMissing && status === 'error' && (
+                <p className="mt-2 text-sm font-semibold text-coral">
+                  {isClassroom ? 'Choose the grade edition for your class.' : 'Choose at least one grade edition.'}
+                </p>
+              )}
+            </fieldset>
+
             {/* Professional development */}
             <fieldset>
-              <legend className="font-display text-2xl font-semibold text-cocoa">2. Add on-site professional development?</legend>
+              <legend className="font-display text-2xl font-semibold text-cocoa">3. Add on-site professional development?</legend>
               <p className="mt-2 max-w-xl text-cocoa-soft">
                 {pdPresenter().charAt(0).toUpperCase() + pdPresenter().slice(1)} comes to you for hands-on training. {PD.groupSize}. Optional.
               </p>
@@ -263,7 +334,7 @@ export default function Order() {
                 <label className={choiceCls(form.pdDays === 0)}>
                   <input type="radio" name="pd" value="0" checked={form.pdDays === 0} onChange={() => set('pdDays', 0)} className="sr-only" />
                   <span className="block font-display text-lg font-semibold text-cocoa">No PD for now</span>
-                  <span className="block text-sm text-cocoa-soft">Kit only. You can add it later.</span>
+                  <span className="block text-sm text-cocoa-soft">Program only. You can add it later.</span>
                   <span className="mt-2 block font-display text-xl font-semibold text-cocoa">$0</span>
                 </label>
                 {PD.options.map((o) => (
@@ -293,7 +364,7 @@ export default function Order() {
 
             {/* Site Assistant */}
             <fieldset>
-              <legend className="font-display text-2xl font-semibold text-cocoa">3. Add the Site Assistant?</legend>
+              <legend className="font-display text-2xl font-semibold text-cocoa">4. Add the Site Assistant?</legend>
               <p className="mt-2 max-w-xl text-cocoa-soft">
                 {ASSISTANT.tagline}: teachers say what they need and it does the clicking, with every change shown first. {ASSISTANT.termMonths} months, every teacher at the school. Optional.
               </p>
@@ -317,9 +388,9 @@ export default function Order() {
 
             {/* Extra materials */}
             <fieldset>
-              <legend className="font-display text-2xl font-semibold text-cocoa">4. Add extra materials?</legend>
+              <legend className="font-display text-2xl font-semibold text-cocoa">5. Add extra materials?</legend>
               <p className="mt-2 max-w-xl text-cocoa-soft">
-                For additional classes or teachers beyond what the kit covers. Optional.
+                For additional classes or teachers beyond what the program covers. Tell us the grade edition in the notes. Optional.
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {EXTRAS.map((x) => (
@@ -354,7 +425,7 @@ export default function Order() {
 
             {/* Contact */}
             <fieldset>
-              <legend className="font-display text-2xl font-semibold text-cocoa">5. Your details</legend>
+              <legend className="font-display text-2xl font-semibold text-cocoa">6. Your details</legend>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <Field label="School or district" htmlFor="organization" required>
@@ -383,7 +454,7 @@ export default function Order() {
 
             {/* Payment */}
             <fieldset>
-              <legend className="font-display text-2xl font-semibold text-cocoa">6. How would you like to pay?</legend>
+              <legend className="font-display text-2xl font-semibold text-cocoa">7. How would you like to pay?</legend>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {PAYMENT_OPTIONS.map(({ id, icon: Icon, title, text }) => (
                   <label key={id} className={choiceCls(form.payment === id)}>
@@ -403,7 +474,7 @@ export default function Order() {
               )}
             </fieldset>
 
-            <Field label="Anything else we should know?" htmlFor="notes" hint="Grade levels, start date, tax-exempt status, or questions.">
+            <Field label="Anything else we should know?" htmlFor="notes" hint="How many classes per grade, start date, tax-exempt status, or questions.">
               <textarea id="notes" rows={4} value={form.notes} onChange={(e) => set('notes', e.target.value)} className={fieldCls} />
             </Field>
 
@@ -435,12 +506,18 @@ export default function Order() {
             <h2 className="font-display text-xl font-semibold text-cocoa">Order summary</h2>
             <dl className="mt-4 space-y-3 text-[15px]">
               <div className="flex justify-between gap-4">
-                <dt className="text-cocoa-soft">Kit</dt>
+                <dt className="text-cocoa-soft">Program</dt>
                 <dd className="font-bold text-cocoa">{kit.name}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-cocoa-soft">Grade {form.grades.length === 1 ? 'edition' : 'editions'}</dt>
+                <dd className={clsx('text-right font-semibold', form.grades.length ? 'text-cocoa' : 'text-cocoa-soft')}>
+                  {isDistrict && form.grades.length === 0 ? 'All four' : gradesLabel(form.grades)}
+                </dd>
               </div>
               {!isDistrict && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-cocoa-soft">Quantity</dt>
+                  <dt className="text-cocoa-soft">{isClassroom ? 'Classrooms' : 'Buildings'}</dt>
                   <dd className="font-semibold text-cocoa">{form.quantity}</dd>
                 </div>
               )}

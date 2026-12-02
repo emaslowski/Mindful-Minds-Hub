@@ -14,11 +14,12 @@ function rescrollIfSame(href: string) {
 }
 
 const NAV = [
-  { href: '/#inside', label: "What's inside" },
+  { href: '/#grades', label: 'Grade levels' },
+  { href: '/#year', label: 'The year' },
   { href: '/#hub', label: 'The hub' },
   { href: '/#about', label: 'About' },
   { href: '/#pd', label: 'Professional development' },
-  { href: '/kits', label: 'Kits & pricing' },
+  { href: '/programs', label: 'Programs & pricing' },
   { href: '/#faq', label: 'FAQ' },
 ];
 
@@ -48,7 +49,7 @@ export function Header() {
             </Link>
           ))}
           <ButtonLink href="/school-login" size="md" variant="ghost" className="whitespace-nowrap">School login</ButtonLink>
-          <ButtonLink href="/order" size="md" className="whitespace-nowrap">Order a kit</ButtonLink>
+          <ButtonLink href="/order" size="md" className="whitespace-nowrap">Order a program</ButtonLink>
         </nav>
 
         <button
@@ -80,7 +81,7 @@ export function Header() {
               School login
             </ButtonLink>
             <ButtonLink href="/order" className="mt-2" onClick={() => setOpen(false)}>
-              Order a kit
+              Order a program
             </ButtonLink>
           </Container>
         </nav>

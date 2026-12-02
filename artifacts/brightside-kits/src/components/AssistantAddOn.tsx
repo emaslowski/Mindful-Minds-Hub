@@ -10,13 +10,13 @@ const EXAMPLES = [
   '“Change the welcome message on the home page to…”',
 ];
 
-/** The Site Assistant plans, sold as a 12-month add-on to any kit. */
+/** The Site Assistant plans, sold as a 12-month add-on to any program. */
 export function AssistantAddOn({ kit = 'school', compact = false }: { kit?: Kit['id']; compact?: boolean }) {
   return (
     <div className="rounded-2xl border border-cocoa/10 bg-paper p-7 shadow-card sm:p-10">
       <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
         <div>
-          <Eyebrow tone="sage">Add to any kit</Eyebrow>
+          <Eyebrow tone="sage">Add to any program</Eyebrow>
           <Heading className="mt-2">{ASSISTANT.title}</Heading>
           <p className="mt-1 font-display text-lg font-semibold text-cocoa-soft">{ASSISTANT.tagline}</p>
           <p className="mt-4 text-lg leading-relaxed text-cocoa-soft">{ASSISTANT.summary}</p>

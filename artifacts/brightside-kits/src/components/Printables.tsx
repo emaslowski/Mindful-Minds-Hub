@@ -38,7 +38,7 @@ function FileIcon({ file }: { file: PrintableFile }) {
 /**
  * The lesson printables library, shown on the school login page once a school's
  * access code has been accepted. The hub API lists the files and streams them;
- * every link carries the school code, so only schools with a kit can open them.
+ * every link carries the school code, so only schools with a program can open them.
  */
 export function Printables({ code }: { code: string }) {
   const [sections, setSections] = useState<PrintableSection[] | null>(null);

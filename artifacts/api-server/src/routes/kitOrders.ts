@@ -1,6 +1,6 @@
 /**
- * Order and quote requests from the Brightside kits site
- * (artifacts/brightside-kits). No payment happens here: the request is
+ * Order and quote requests from the Brightside programs site
+ * (artifacts/brightside-kits): Full-Year Programs in grade editions 3 to 6. No payment happens here: the request is
  * emailed to the kit sales inbox, and a confirmation goes to the buyer, so the
  * owner can invoice the district, accept a purchase order, or send a checkout
  * link.
@@ -18,10 +18,32 @@ import { chooseMailTransport } from "../lib/mail";
 const router: IRouter = Router();
 
 const KIT_NAMES: Record<string, string> = {
-  classroom: "Classroom Kit",
-  school: "School Kit",
+  classroom: "Classroom Program",
+  school: "School Program",
   district: "District License",
 };
+
+/** Grade editions of the Full-Year Program. */
+const GRADES = [3, 4, 5, 6];
+
+/**
+ * Grade editions in the order: an array, a number or a "3,5" string. Unknown
+ * grades are dropped; the result is sorted without duplicates.
+ */
+export function parseGrades(v: unknown): number[] {
+  const raw = Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : v === undefined || v === null ? [] : [v];
+  const out = new Set<number>();
+  for (const item of raw) {
+    const n = Number(typeof item === "string" ? item.trim() : item);
+    if (GRADES.includes(n)) out.add(n);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+export function gradesLabel(grades: number[]): string {
+  if (grades.length === 0) return "Not specified";
+  return grades.length === 1 ? `Grade ${grades[0]}` : `Grades ${grades.join(", ")}`;
+}
 
 const PAYMENT_LABELS: Record<string, string> = {
   card: "Card or ACH (send a checkout link)",
@@ -31,8 +53,8 @@ const PAYMENT_LABELS: Record<string, string> = {
 
 /** Materials that can be added to an order on their own. */
 const EXTRA_LABELS: Record<string, { name: string; unit: string }> = {
-  workbooks: { name: "Student workbooks", unit: "class set of 30" },
-  manual: { name: "Teacher manual", unit: "manual" },
+  workbooks: { name: "Student workbooks, full year", unit: "class set of 30 (four workbooks each)" },
+  manual: { name: "Teacher's Manual, Four-Unit Edition", unit: "manual" },
 };
 
 export function parseExtras(v: unknown): Record<string, number> {
@@ -106,6 +128,8 @@ export function kitOrderRecipients(): string[] {
 
 export interface KitOrderInput {
   kit: string;
+  /** Grade editions (3-6). Required unless the order is a district quote. */
+  grades: number[];
   quantity: number;
   organization: string;
   contactName: string;
@@ -147,12 +171,16 @@ export function parseKitOrder(body: unknown): { ok: true; order: KitOrderInput }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Please enter a valid email address." };
   const address = str(b.address, 600);
   if (kit !== "district" && !address) return { ok: false, error: "Please enter a shipping address." };
+  const grades = parseGrades(b.grades);
+  if (kit === "classroom" && grades.length !== 1) return { ok: false, error: "Please choose the grade edition for your class." };
+  if (kit === "school" && grades.length === 0) return { ok: false, error: "Please choose at least one grade edition." };
   const rawQty = Number(b.quantity);
   const quantity = kit === "district" ? 1 : Math.min(500, Math.max(1, Number.isFinite(rawQty) ? Math.floor(rawQty) : 1));
   return {
     ok: true,
     order: {
       kit,
+      grades,
       quantity,
       organization,
       contactName,
@@ -186,9 +214,10 @@ function makeReference(): string {
 
 function orderRows(order: KitOrderInput): [string, string][] {
   const rows: [string, string][] = [
-    ["Kit", KIT_NAMES[order.kit]],
+    ["Program", KIT_NAMES[order.kit]],
+    ["Grade editions", order.kit === "district" && order.grades.length === 0 ? "All four (grades 3-6)" : gradesLabel(order.grades)],
   ];
-  if (order.kit !== "district") rows.push(["Quantity", String(order.quantity)]);
+  if (order.kit !== "district") rows.push([order.kit === "classroom" ? "Classrooms" : "Buildings", String(order.quantity)]);
   if (order.schools) rows.push(["Schools", order.schools]);
   if (order.teachers) rows.push(["Teachers", order.teachers]);
   if (order.students) rows.push(["Students", order.students]);
@@ -259,7 +288,7 @@ router.post("/kits/orders", async (req, res) => {
   const rows = orderRows(order);
   const recipients = kitOrderRecipients();
 
-  logger.info({ reference, kit: order.kit, pdDays: order.pdDays, payment: order.payment, organization: order.organization }, "Kit order received");
+  logger.info({ reference, kit: order.kit, grades: order.grades, pdDays: order.pdDays, payment: order.payment, organization: order.organization }, "Kit order received");
 
   const transport = chooseMailTransport();
   if (!transport || !recipients.length) {
@@ -270,7 +299,7 @@ router.post("/kits/orders", async (req, res) => {
     return;
   }
 
-  const kitName = KIT_NAMES[order.kit];
+  const kitName = `${KIT_NAMES[order.kit]}${order.grades.length ? ` (${gradesLabel(order.grades)})` : ""}`;
   const isQuote = order.payment === "quote";
   const pdSuffix = order.pdDays ? ` + ${order.pdDays}-day PD` : "";
 
@@ -278,11 +307,11 @@ router.post("/kits/orders", async (req, res) => {
     await transport.send({
       to: recipients,
       replyTo: order.email,
-      subject: `${isQuote ? "Quote request" : "Kit order"} ${reference}: ${kitName}${pdSuffix} for ${order.organization}`,
-      text: `New ${isQuote ? "quote request" : "kit order"} from the Brightside kits site.\n\nReference: ${reference}\n${rowsText(rows)}\n\nReply to this email to answer ${order.contactName} directly.`,
+      subject: `${isQuote ? "Quote request" : "Program order"} ${reference}: ${kitName}${pdSuffix} for ${order.organization}`,
+      text: `New ${isQuote ? "quote request" : "program order"} from the Brightside site.\n\nReference: ${reference}\n${rowsText(rows)}\n\nReply to this email to answer ${order.contactName} directly.`,
       html: wrapHtml(
-        `${isQuote ? "Quote request" : "Kit order"} ${reference}`,
-        `New ${isQuote ? "quote request" : "kit order"} from the Brightside kits site${order.source ? ` (${order.source})` : ""}.`,
+        `${isQuote ? "Quote request" : "Program order"} ${reference}`,
+        `New ${isQuote ? "quote request" : "program order"} from the Brightside site${order.source ? ` (${order.source})` : ""}.`,
         rows,
         `Reply to this email to answer ${order.contactName} directly.`,
       ),
@@ -298,7 +327,7 @@ router.post("/kits/orders", async (req, res) => {
   {
     const nextStep =
       order.payment === "card"
-        ? "We will email a secure checkout link within two school days. Your kit ships as soon as payment clears."
+        ? "We will email a secure checkout link within two school days. Your program ships as soon as payment clears."
         : order.payment === "purchase_order"
           ? "We will email a formal quote and invoice within two school days, along with a W-9 for your business office."
           : "We will email a quote within two school days.";

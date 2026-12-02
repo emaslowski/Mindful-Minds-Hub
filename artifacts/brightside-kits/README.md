@@ -1,32 +1,44 @@
-# The Brightside Wellness Project — kits site
+# The Brightside Wellness Project — programs site
 
-A standalone marketing and ordering website for the Brightside learning kits
-(teacher manual, slide decks, student workbooks, and access to The Brightside
-Project hub). It is a static site (Vite + React + Tailwind) with one backend
-dependency: the order form posts to `POST /api/kits/orders` on the main hub's
-API server, which emails the order to you and a confirmation to the buyer.
+A standalone marketing and ordering website for the Brightside Full-Year
+Wellness Program (teacher's manual, lesson slides, student workbooks, and
+access to The Brightside Project hub), sold in a grade edition for each of
+grades 3, 4, 5 and 6. It is a static site (Vite + React + Tailwind) with one
+backend dependency: the order form posts to `POST /api/kits/orders` on the main
+hub's API server, which emails the order to you and a confirmation to the buyer.
 
 Pages:
 
 | Path      | What                                                            |
 |-----------|-----------------------------------------------------------------|
-| `/`       | Home: what's in the kit, how it works, the hub, pricing, FAQ     |
-| `/kits`   | Product page: gallery, the three kits, comparison table, district buying |
-| `/order`  | Order / quote form (`?kit=classroom`, `school` or `district`)    |
+| `/`       | Home: grade editions, the year at a glance, what's inside, the hub, pricing, FAQ |
+| `/programs` | Programs & pricing: grade tabs (`?grade=3`…`6`), every lesson, the three programs, comparison table, district buying (`/kits` still works) |
+| `/order`  | Order / quote form (`?kit=classroom`, `school` or `district`; `&grade=5` or `&grade=3,5` preselects grade editions) |
 | `/thanks` | Confirmation (also the return page for Stripe checkout)          |
 | `/school-login` | School login: a school enters its access code and gets its hub links |
 
-The site sells to three audiences: individual teachers (Classroom Kit, card
-payment, no purchase order), schools, and districts. Every kit can be bought
-with the **on-site professional development** add-on: a 2-day or 3-day
-institute led in person by the program's creator. The order form has a step for
-it (`/order?pd=2` or `?pd=3` preselects it), the price is added to the
-estimated total, and the order email lists the requested dates, headcount and
-location.
+The program is a full school year: four units of fourteen lessons, two
+45-minute lessons a week for 36 weeks (`PROGRAM` in `src/config.ts`). The four
+units (`UNITS`: title, blurb, final product and the twelve core lesson titles)
+and the four grade editions (`GRADE_EDITIONS`: standards cited and the
+"Teaching this in Grade N" notes) are listed on the home and programs pages.
+Every edition has the same lessons; the labels, standards and teaching notes are
+the grade's own.
+
+The site sells to three audiences: individual teachers (Classroom Program, one
+grade edition, card payment, no purchase order), schools (School Program, any
+mix of grade editions) and districts (all four editions). The order form asks
+for the grade edition(s) in step 2 and sends them as `grades` to the API, which
+requires exactly one for a classroom and at least one for a school. Every
+program can be bought with the **on-site professional development** add-on: a
+2-day or 3-day institute led in person by the program's creator. The order form
+has a step for it (`/order?pd=2` or `?pd=3` preselects it), the price is added
+to the estimated total, and the order email lists the requested dates,
+headcount and location.
 
 ## School login (access codes)
 
-Each school that buys a kit gets an access code and a hub address. The list
+Each school that buys a program gets an access code and a hub address. The list
 lives in the hub's editable site content under the key `kits.schools`, so you
 add a school without a deploy: open the Teacher Command Center → Site
 Assistant and say, for example, "Add Lincoln Middle School to the kit schools
@@ -58,18 +70,19 @@ instead of opening).
 ## Edit the content
 
 Everything you are likely to change is in [src/config.ts](src/config.ts):
-prices, what each kit includes, the contact email, the hub URL, the FAQ and
+prices, what each program includes, the grade editions, the four units, the
+contact email, the hub URL, the FAQ and
 the list of hub centers. Page copy lives in `src/pages/`.
 
 Materials sold on their own (extra workbook sets, extra manuals) are `EXTRAS`:
-name, unit, price and blurb. They appear on the kits page, as step 3 of the
+name, unit, price and blurb. They appear on the programs page, as step 5 of the
 order form (`/order?workbooks=2&manual=1` preselects quantities) and in the
 order email. The ids (`workbooks`, `manual`) must match `EXTRA_LABELS` in the
 API's `kitOrders.ts` if you add a new one.
 
 The Site Assistant add-on is `ASSISTANT`: three 12-month plans (Starter,
 Standard, Plus) with a monthly request allowance and placeholder prices. It
-appears on the kits page, as step 3 of the order form (`/order?assistant=standard`
+appears on the programs page, as step 4 of the order form (`/order?assistant=standard`
 preselects a plan) and in the order email. The plan ids must match the
 `ASSISTANT_PLANS` on the hub (`lib/assistant/access.ts`), where you grant the
 school's teachers their membership after the order comes in.
@@ -108,10 +121,10 @@ The "Buy" buttons send buyers to the order form, which emails you the order so
 you can invoice the district or accept a purchase order. To take card or ACH
 payments directly:
 
-1. In Stripe, create a **Payment Link** for each kit
+1. In Stripe, create a **Payment Link** for each program
    (Dashboard → Payment Links → New). Set the confirmation page to
    `https://thebrightsidewellnessproject.com/thanks?session_id={CHECKOUT_SESSION_ID}`.
-2. Paste each link into `checkoutUrl` for that kit in `src/config.ts`.
+2. Paste each link into `checkoutUrl` for that program in `src/config.ts`.
 3. Rebuild and deploy. The "Buy now" button now goes straight to Stripe, and
    the order form keeps working for purchase orders and quotes.
 

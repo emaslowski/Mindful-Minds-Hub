@@ -10,20 +10,21 @@ export function Footer() {
         <div className="sm:col-span-2">
           <img src="/logo.png" alt={SITE.name} width={1000} height={796} className="h-28 w-auto" />
           <p className="mt-4 max-w-sm text-cocoa-soft">
-            Learning kits that help students learn, create, connect and belong. Built by educators,
+            Full-year wellness programs for grades 3 to 6 that help students learn, create, connect and belong. Built by educators,
             shaped by students.
           </p>
         </div>
         <div>
           <h3 className="font-display text-lg font-semibold text-cocoa">Explore</h3>
           <ul className="mt-3 space-y-2 text-cocoa-soft">
-            <li><Link href="/#inside" className="hover:text-cocoa">What's inside</Link></li>
+            <li><Link href="/#grades" className="hover:text-cocoa">Grade levels</Link></li>
+            <li><Link href="/#year" className="hover:text-cocoa">The year</Link></li>
             <li><Link href="/#hub" className="hover:text-cocoa">The hub</Link></li>
             <li><Link href="/#about" className="hover:text-cocoa">About the creator</Link></li>
             <li><Link href="/#pd" className="hover:text-cocoa">Professional development</Link></li>
-            <li><Link href="/kits" className="hover:text-cocoa">Kits & pricing</Link></li>
+            <li><Link href="/programs" className="hover:text-cocoa">Programs & pricing</Link></li>
             <li><Link href="/#faq" className="hover:text-cocoa">FAQ</Link></li>
-            <li><Link href="/order" className="hover:text-cocoa">Order a kit</Link></li>
+            <li><Link href="/order" className="hover:text-cocoa">Order a program</Link></li>
             <li><Link href="/school-login" className="hover:text-cocoa">School login</Link></li>
           </ul>
         </div>

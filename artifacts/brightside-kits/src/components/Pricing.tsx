@@ -1,19 +1,28 @@
 import clsx from 'clsx';
-import { BadgePercent, CalendarDays, MapPin, Users } from 'lucide-react';
+import { BadgePercent, CalendarDays, GraduationCap, MapPin, Users } from 'lucide-react';
 
 import { ButtonLink, Check, Eyebrow, Heading } from './ui';
-import { ASSISTANT, KITS, LAUNCH_OFFER, PD, SITE, formatPrice, pdPresenter, type Kit } from '@/config';
+import { ASSISTANT, KITS, LAUNCH_OFFER, PD, PROGRAM, SITE, formatPrice, pdPresenter, type Grade, type Kit } from '@/config';
 
-export function buyHref(kit: Kit): string {
-  return kit.checkoutUrl || `/order?kit=${kit.id}`;
+/** Query string carrying the chosen grade editions into the order form. */
+export function gradeQuery(grades: readonly Grade[] | undefined): string {
+  return grades && grades.length ? `&grade=${grades.join(',')}` : '';
+}
+
+export function buyHref(kit: Kit, grades?: readonly Grade[]): string {
+  return kit.checkoutUrl || `/order?kit=${kit.id}${gradeQuery(grades)}`;
 }
 
 export function buyLabel(kit: Kit): string {
   if (kit.price === null) return 'Request a quote';
-  return kit.checkoutUrl ? 'Buy now' : 'Order this kit';
+  return kit.checkoutUrl ? 'Buy now' : 'Order this program';
 }
 
-export function PricingGrid({ compact = false }: { compact?: boolean }) {
+/**
+ * The three programs side by side. `grades` preselects grade editions on the
+ * order form when the buyer clicks through.
+ */
+export function PricingGrid({ compact = false, grades }: { compact?: boolean; grades?: readonly Grade[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-3 lg:items-stretch">
       {KITS.map((kit) => (
@@ -50,6 +59,13 @@ export function PricingGrid({ compact = false }: { compact?: boolean }) {
               <dt className="text-cocoa-soft">Students</dt>
               <dd className="font-semibold text-cocoa">{kit.students}</dd>
             </div>
+            <div className="col-span-2 flex items-start gap-2 border-t border-cocoa/10 pt-3">
+              <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-coral" aria-hidden="true" />
+              <div>
+                <dt className="text-cocoa-soft">Grade editions</dt>
+                <dd className="font-semibold text-cocoa">{kit.grades}</dd>
+              </div>
+            </div>
           </dl>
           {!compact && (
             <ul className="mt-5 space-y-2.5 text-[15px] text-cocoa">
@@ -71,7 +87,7 @@ export function PricingGrid({ compact = false }: { compact?: boolean }) {
             </p>
           </div>
           <div className="mt-auto pt-7">
-            <ButtonLink href={buyHref(kit)} variant={kit.highlight ? 'primary' : 'dark'} className="w-full">
+            <ButtonLink href={buyHref(kit, grades)} variant={kit.highlight ? 'primary' : 'dark'} className="w-full">
               {buyLabel(kit)}
             </ButtonLink>
             <p className="mt-3 text-center text-xs text-cocoa-soft">
@@ -83,7 +99,8 @@ export function PricingGrid({ compact = false }: { compact?: boolean }) {
         </article>
       ))}
       <p className="text-center text-sm text-cocoa-soft lg:col-span-3">
-        Every kit includes {SITE.accessMonths} months of access to {SITE.hubName}. Renewals are available at a reduced rate.
+        Every program is a full school year ({PROGRAM.weeks} weeks, {PROGRAM.lessonCount} lessons) and includes {SITE.accessMonths} months of access to {SITE.hubName}.
+        Renewals are available at a reduced rate.
       </p>
     </div>
   );
@@ -125,14 +142,14 @@ export function FoundingOffer({ compact = false }: { compact?: boolean }) {
 
 /**
  * The professional-development add-on, shown under the pricing grid and on
- * the home page. `kit` preselects a kit when the buyer clicks through.
+ * the home page. `kit` preselects a program when the buyer clicks through.
  */
 export function PdAddOn({ kit = 'school', showAgenda = true }: { kit?: Kit['id']; showAgenda?: boolean }) {
   return (
     <div className="rounded-2xl border border-cocoa/10 bg-paper p-7 shadow-card sm:p-10">
       <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
         <div>
-          <Eyebrow>Add to any kit</Eyebrow>
+          <Eyebrow>Add to any program</Eyebrow>
           <Heading className="mt-2">{PD.title}</Heading>
           <p className="mt-4 text-lg leading-relaxed text-cocoa-soft">
             Bring {pdPresenter()} to your school or district for two or three days of hands-on

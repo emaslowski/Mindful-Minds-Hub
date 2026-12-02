@@ -1,13 +1,15 @@
 import { Link } from 'wouter';
-import { BookOpenText, Presentation, NotebookPen, Globe2, PackageCheck, Users, Rocket, ShieldCheck, CheckCircle2, Send } from 'lucide-react';
+import { BookOpenText, Presentation, NotebookPen, Globe2, PackageCheck, Users, Rocket, ShieldCheck, CheckCircle2, Send, CalendarRange } from 'lucide-react';
 
 import { ButtonLink, Card, Container, Eyebrow, Heading, Section } from '@/components/ui';
 import { KIT_ART } from '@/components/KitArt';
 import { FoundingOffer, PdAddOn, PricingGrid } from '@/components/Pricing';
+import { GradeCards } from '@/components/GradeEditions';
+import { YearAtAGlance } from '@/components/YearAtAGlance';
 import { Faq } from '@/components/Faq';
 import { PhotoBackdrop } from '@/components/PhotoBackdrop';
 import { ContactEmail } from '@/components/ContactEmail';
-import { ABOUT, HUB_CENTERS, KIT_PARTS, SITE, TESTIMONIALS } from '@/config';
+import { ABOUT, HUB_CENTERS, KIT_PARTS, PROGRAM, SITE, TESTIMONIALS } from '@/config';
 
 const PART_ICONS = {
   manual: BookOpenText,
@@ -31,27 +33,26 @@ export default function Home() {
         <PhotoBackdrop />
         <Container className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
           <div className="order-2 lg:order-1">
-            <Eyebrow>For teachers, schools and districts</Eyebrow>
+            <Eyebrow>Full-year programs for grades 3, 4, 5 and 6</Eyebrow>
             <Heading as="h1" className="mt-3">
-              A complete wellness curriculum, ready for your classroom.
+              A full year of wellness, written for your grade.
             </Heading>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-cocoa-soft">
-              The Brightside Wellness Project learning kit gives teachers everything they need to
-              help students learn, create, connect and belong: a teacher manual, lesson slide
-              decks, student workbooks, and access to a live student-led wellness website. Buy one
-              kit for your classroom, or roll it out district-wide with on-site professional
-              development.
+              The Brightside Wellness Project Full-Year Program gives teachers everything they need
+              for {PROGRAM.weeks} weeks of lessons, two a week: a teacher’s manual, lesson slides,
+              four student workbooks per student, and access to a live student-led wellness website.
+              Choose the edition for your grade, then buy it for a classroom, a school or a district.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/kits" size="lg">See kits & pricing</ButtonLink>
-              <ButtonLink href="/order?kit=district" size="lg" variant="ghost">Request a district quote</ButtonLink>
+              <ButtonLink href="/#grades" size="lg">Choose your grade</ButtonLink>
+              <ButtonLink href="/programs" size="lg" variant="ghost">See programs & pricing</ButtonLink>
             </div>
             <p className="mt-4 text-sm text-cocoa-soft">
               Already a Brightside school?{' '}
               <Link href="/school-login" className="font-semibold text-coral underline-offset-4 hover:underline">Find your school's hub</Link>
             </p>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-cocoa-soft">
-              {['Teacher manual', 'Slide decks', 'Student workbooks', `${SITE.accessMonths}-month hub access`, 'Optional on-site PD', 'Optional Site Assistant'].map((t) => (
+              {[`${PROGRAM.unitCount} units · ${PROGRAM.lessonCount} lessons`, 'Grade editions 3–6', 'Teacher’s manual', 'Slides & workbooks', `${SITE.accessMonths}-month hub access`, 'Optional on-site PD'].map((t) => (
                 <li key={t} className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-mustard" aria-hidden="true" />
                   {t}
@@ -76,9 +77,9 @@ export default function Home() {
       <div className="border-y border-cocoa/10 bg-paper/70">
         <Container className="grid gap-6 py-8 sm:grid-cols-3">
           {[
+            { icon: CalendarRange, title: 'The whole year, planned', text: `${PROGRAM.weeks} weeks, two ${PROGRAM.lessonMinutes}-minute lessons a week, four units that build on each other.` },
             { icon: Users, title: 'Any teacher can lead it', text: 'Scripted lessons and speaker notes mean no specialist is required.' },
             { icon: ShieldCheck, title: 'Teacher-reviewed publishing', text: 'Nothing goes live on the hub until a teacher approves it.' },
-            { icon: Rocket, title: 'Up and running in a week', text: 'Order, receive your kit and accounts, and teach lesson one.' },
           ].map(({ icon: Icon, title, text }) => (
             <div key={title} className="flex gap-4">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-cream text-coral">
@@ -93,15 +94,50 @@ export default function Home() {
         </Container>
       </div>
 
+      {/* Grade editions */}
+      <Section id="grades" className="scroll-mt-20">
+        <Container>
+          <div className="mx-auto max-w-2xl text-center">
+            <Eyebrow>Separated by grade level</Eyebrow>
+            <Heading className="mt-2">One program, four grade editions</Heading>
+            <p className="mt-4 text-lg text-cocoa-soft">
+              Every edition follows the same four units. What changes is the reading level of the
+              support, the standards cited for that grade band, and a page of teaching notes written
+              for the age of the class.
+            </p>
+          </div>
+          <div className="mt-12">
+            <GradeCards />
+          </div>
+        </Container>
+      </Section>
+
+      {/* The year */}
+      <Section id="year" className="scroll-mt-20 bg-paper/70">
+        <Container>
+          <div className="mx-auto max-w-2xl text-center">
+            <Eyebrow>The year at a glance</Eyebrow>
+            <Heading className="mt-2">{PROGRAM.unitCount} units. {PROGRAM.lessonCount} lessons. One website that grows all year.</Heading>
+            <p className="mt-4 text-lg text-cocoa-soft">{PROGRAM.summary}</p>
+          </div>
+          <div className="mt-12">
+            <YearAtAGlance />
+          </div>
+          <div className="mt-10 text-center">
+            <ButtonLink href="/programs#year" variant="secondary" size="lg">See every lesson</ButtonLink>
+          </div>
+        </Container>
+      </Section>
+
       {/* What's inside */}
       <Section id="inside" className="scroll-mt-20">
         <Container>
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow>What's inside the box</Eyebrow>
-            <Heading className="mt-2">Four parts. One bright, connected curriculum.</Heading>
+            <Heading className="mt-2">Four parts. One bright, connected year.</Heading>
             <p className="mt-4 text-lg text-cocoa-soft">
               Printed materials for the classroom, slides for the screen, and a website where
-              students' work comes to life.
+              students' work comes to life, all in the edition for your grade.
             </p>
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -133,7 +169,7 @@ export default function Home() {
             })}
           </div>
           <div className="mt-10 text-center">
-            <ButtonLink href="/kits" variant="secondary" size="lg">Compare the kits</ButtonLink>
+            <ButtonLink href="/programs" variant="secondary" size="lg">Compare the programs</ButtonLink>
           </div>
         </Container>
       </Section>
@@ -147,9 +183,9 @@ export default function Home() {
           </div>
           <ol className="mt-12 grid gap-6 md:grid-cols-3">
             {[
-              { icon: PackageCheck, title: 'Order your kit', text: 'Pay by card, or send a purchase order and we will invoice your district. Kits ship within 5 business days.' },
+              { icon: PackageCheck, title: 'Choose a grade and order', text: 'Pick the edition for your grade, pay by card or send a purchase order, and we invoice your district. Programs ship within 5 business days.' },
               { icon: Users, title: 'Receive materials & accounts', text: 'Manuals and workbooks arrive at your school. Teachers get hub accounts and a short onboarding session.' },
-              { icon: Send, title: 'Teach, create, publish', text: 'Follow the manual, present the slides, and watch students publish stories, art and podcasts on your hub.' },
+              { icon: Send, title: 'Teach, create, publish', text: 'Follow the manual two lessons a week, present the slides, and watch students publish stories, art and podcasts on your hub all year.' },
             ].map(({ icon: Icon, title, text }, i) => (
               <li key={title} className="relative rounded-2xl border border-cream/15 bg-cream/5 p-7">
                 <span className="absolute -top-4 left-7 grid h-9 w-9 place-items-center rounded-lg bg-mustard font-display text-base font-bold text-cocoa">
@@ -168,17 +204,18 @@ export default function Home() {
       <Section id="hub" className="scroll-mt-20">
         <Container className="grid items-center gap-12 lg:grid-cols-2">
           <div>
-            <Eyebrow>Included with every kit</Eyebrow>
+            <Eyebrow>Included with every program</Eyebrow>
             <Heading className="mt-2">{SITE.hubName}: where student work comes to life</Heading>
             <p className="mt-5 text-lg leading-relaxed text-cocoa-soft">
               The hub is a student-created school community website. Students research, write,
               draw, record and cook, then submit their work through the Student Studio. Teachers
-              review it in the Command Center and publish it to the whole school.
+              review it in the Command Center and publish it to the whole school. Each unit leaves
+              the site bigger than it found it.
             </p>
             <ul className="mt-6 space-y-3 text-cocoa">
               {[
                 'Student Studio with projects, peer review and a portfolio for every student',
-                'Teacher Command Center: rosters, review queues, events and analytics',
+                'Teacher Command Center: rosters, review queues, events, crafts and analytics',
                 'Private journaling with alerts to teachers for concerning entries',
                 'Google sign-in with school accounts; nothing is public until approved',
               ].map((t) => (
@@ -190,7 +227,7 @@ export default function Home() {
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href={SITE.hubUrl} external variant="dark">Visit the live hub</ButtonLink>
-              <ButtonLink href="/kits" variant="ghost">See what each kit includes</ButtonLink>
+              <ButtonLink href="/programs" variant="ghost">See what each program includes</ButtonLink>
             </div>
           </div>
           <div>
@@ -301,8 +338,8 @@ export default function Home() {
             <Eyebrow>In person, in your district</Eyebrow>
             <Heading className="mt-2">Professional development that comes to you</Heading>
             <p className="mt-4 text-lg text-cocoa-soft">
-              Add two or three days of on-site training to any kit, so every teacher starts
-              lesson one ready and every leader has a plan.
+              Add two or three days of on-site training to any program, so every teacher starts
+              lesson one ready and every leader has a plan for the year.
             </p>
           </div>
           <div className="mt-12">
@@ -315,12 +352,13 @@ export default function Home() {
       <Section id="pricing" className="scroll-mt-20 pt-0">
         <Container>
           <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>Kits & pricing</Eyebrow>
-            <Heading className="mt-2">Pick the kit that fits you</Heading>
+            <Eyebrow>Programs & pricing</Eyebrow>
+            <Heading className="mt-2">Pick the program that fits you</Heading>
             <p className="mt-4 text-lg text-cocoa-soft">
-              A single teacher can buy the Classroom Kit by card in minutes. Schools and districts
-              can order with a purchase order and add on-site professional development.{' '}
-              <Link href="/kits" className="font-semibold text-coral underline-offset-4 hover:underline">See the full comparison.</Link>
+              Every price covers the full school year. A single teacher can buy the Classroom Program
+              by card in minutes. Schools and districts can order with a purchase order, mix grade
+              editions and add on-site professional development.{' '}
+              <Link href="/programs" className="font-semibold text-coral underline-offset-4 hover:underline">See the full comparison.</Link>
             </p>
           </div>
           <div className="mt-14">
@@ -349,13 +387,13 @@ export default function Home() {
       <Section className="pt-0">
         <Container>
           <div className="rounded-2xl bg-cocoa px-8 py-14 text-center text-cream shadow-soft sm:px-16">
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">Ready to bring Brightside to your classroom?</h2>
+            <h2 className="font-display text-3xl font-bold sm:text-4xl">Ready to bring Brightside to your classroom this year?</h2>
             <p className="mx-auto mt-3 max-w-xl text-lg text-cream/80">
-              Order a kit today, or tell us about your district and we will put together a quote,
-              with or without on-site professional development.
+              Order the program for your grade today, or tell us about your district and we will put
+              together a quote, with or without on-site professional development.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <ButtonLink href="/order" size="lg">Order a kit</ButtonLink>
+              <ButtonLink href="/order" size="lg">Order a program</ButtonLink>
               <ButtonLink href="/order?kit=district" size="lg" variant="ghost" className="border-cream/40 text-cream hover:bg-cream/10 hover:text-cream">Request a district quote</ButtonLink>
             </div>
             <ContactEmail tone="dark" className="mx-auto mt-6 max-w-lg text-left" />
