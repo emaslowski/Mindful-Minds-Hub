@@ -8,6 +8,7 @@ import { GradeCards } from '@/components/GradeEditions';
 import { YearAtAGlance } from '@/components/YearAtAGlance';
 import { Faq } from '@/components/Faq';
 import { PhotoBackdrop } from '@/components/PhotoBackdrop';
+import { Explainer } from '@/components/Explainer';
 import { ContactEmail } from '@/components/ContactEmail';
 import { ABOUT, HUB_CENTERS, KIT_PARTS, PROGRAM, SITE, TESTIMONIALS } from '@/config';
 
@@ -60,15 +61,16 @@ export default function Home() {
               ))}
             </ul>
           </div>
-          <div className="order-1 flex flex-col items-center lg:order-2">
+          <div className="order-1 flex flex-col items-center gap-4 lg:order-2 lg:gap-5">
             <img
               src="/logo-cloud.png"
               alt="The Brightside Wellness Project"
               width={1200}
               height={785}
-              className="w-[300px] max-w-full drop-shadow-[0_14px_28px_rgba(58,45,35,0.22)] sm:w-[420px] lg:w-[540px]"
+              className="w-[200px] max-w-full drop-shadow-[0_10px_22px_rgba(58,45,35,0.2)] sm:w-[240px] lg:w-[270px]"
               fetchPriority="high"
             />
+            <Explainer className="max-w-[600px]" />
           </div>
         </Container>
       </Section>

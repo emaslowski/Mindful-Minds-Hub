@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="mt-16 border-t border-cocoa/10 bg-cream-deep/60">
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
-          <img src="/logo.png" alt={SITE.name} width={1000} height={796} className="h-28 w-auto" />
+          <img src="/logo-cloud.png" alt={SITE.name} width={1200} height={785} className="h-24 w-auto" />
           <p className="mt-4 max-w-sm text-cocoa-soft">
             Full-year wellness programs for grades 3 to 6 that help students learn, create, connect and belong. Built by educators,
             shaped by students.

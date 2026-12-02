@@ -59,7 +59,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  /* The explainer's progress bar is a timer, not motion: it keeps its duration. */
+  *:not(.vg-progress),
   *::before,
   *::after {
     scroll-behavior: auto !important;
@@ -68,3 +69,38 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* The explainer "videographic" on the home page (src/components/Explainer.tsx). */
+@keyframes vg-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vg-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes vg-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes vg-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes vg-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes vg-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.vg-rise { animation: vg-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.vg-pop { animation: vg-pop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.vg-grow { transform-origin: left center; animation: vg-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.vg-float { animation: vg-float 4s ease-in-out infinite; }
+.vg-fade { animation: vg-fade 0.5s ease-out both; }
+.vg-progress { animation: vg-progress linear both; }
+/* Pausing holds the progress bar and the ambient motion; entrances still finish so a paused scene is readable. */
+.vg-paused .vg-float, .vg-paused .vg-progress { animation-play-state: paused; }
