@@ -36,6 +36,22 @@ has a step for it (`/order?pd=2` or `?pd=3` preselects it), the price is added
 to the estimated total, and the order email lists the requested dates,
 headcount and location.
 
+## The explainer video
+
+The animated explainer under the logo on the home page is
+`src/components/Explainer.tsx`; its script (one caption per scene) is
+`src/explainerScript.ts`. The picture is drawn on a fixed 600 × 338 canvas and
+scaled to the player, so it looks the same at every width.
+
+To narrate it in your own voice, record each scene as its own clip, name the
+clips `scene-01` … `scene-11` (`.m4a`, `.mp3` or `.wav`, one format for all)
+and put them in `public/explainer/`. The player finds them by name: each
+scene then lasts as long as its clip, the video waits for a click before
+playing (browsers block sound that starts on its own), and a mute button
+appears. Scenes without a clip play silently for the `seconds` given in the
+script. Change the words in `explainerScript.ts` if you change them when you
+record, so the captions match.
+
 ## School login (access codes)
 
 Each school that buys a program gets an access code and a hub address. The list
