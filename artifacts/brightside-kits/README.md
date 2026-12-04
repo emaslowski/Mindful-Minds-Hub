@@ -71,10 +71,11 @@ the school in on arrival.
 
 After a valid code, the same page shows the **Lesson printables** library: a
 section for the whole unit (complete workbook, printables and slides as PDF,
-plus the editable PowerPoint files) and one per lesson (that lesson's workbook
-pages, teacher printables and slides). The files are read from the hub's
-storage bucket under `<PRIVATE_OBJECT_DIR>/lesson-resources/<folder>/` where
-`folder` is `unit` or `lesson-01` … `lesson-12`; the file name is the title
+plus the editable PowerPoint files) and one per lesson (that lesson's slides,
+workbook pages and teacher printables, each as an editable `.pptx` and a
+`.pdf`). The files are read from the hub's storage bucket under
+`<PRIVATE_OBJECT_DIR>/lesson-resources/<folder>/` where `folder` is `unit`,
+`lesson-00` (the introduction) or `lesson-01` … `lesson-13`; the file name is the title
 shown. Add, replace or delete files in that bucket folder (Cloud Console →
 Storage → `brightside-project-uploads` → `.private/lesson-resources`) and the
 page updates on the next visit, no deploy needed. Only `.pdf`, `.pptx`, `.docx`,

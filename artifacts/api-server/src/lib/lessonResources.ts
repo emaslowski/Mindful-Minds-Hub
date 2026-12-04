@@ -3,13 +3,17 @@
  *
  * Files live in Google Cloud Storage under
  *   <PRIVATE_OBJECT_DIR>/lesson-resources/<folder>/<filename>
- * where <folder> is `unit` (whole-unit files) or `lesson-01` … `lesson-12`.
+ * where <folder> is `unit` (whole-unit files), `lesson-00` (the introduction
+ * lesson) or `lesson-01` … `lesson-13`. Each lesson holds its slides, workbook
+ * pages and printables as editable PowerPoint files and as PDFs.
  * Nothing is stored in the database: the folder is the lesson and the file name
  * is the title, so a teacher can add, replace or remove a file from the Studio
  * (or straight in the bucket) without a deploy.
  */
 
+/** Index 0 is the introduction lesson; 1–13 are the numbered lessons. */
 export const LESSON_TITLES: readonly string[] = [
+  'Welcome to The Brightside Wellness Project',
   'Website Detectives',
   'A Place for Every Kind of Day',
   'What Makes an Online Community Safe and Welcoming?',
@@ -22,10 +26,11 @@ export const LESSON_TITLES: readonly string[] = [
   'Scripting a Podcast Together',
   'Podcast Rehearsal and Revision',
   'What is AI? Code Your First Website Feature',
+  'Keep Building: Spiral Review',
 ];
 
 export const UNIT_FOLDER = 'unit';
-export const FOLDERS: readonly string[] = [UNIT_FOLDER, ...LESSON_TITLES.map((_, i) => lessonFolder(i + 1))];
+export const FOLDERS: readonly string[] = [UNIT_FOLDER, ...LESSON_TITLES.map((_, i) => lessonFolder(i))];
 export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -66,5 +71,6 @@ export function contentTypeFor(filename: string): string {
 export function folderTitle(folder: string): string {
   if (folder === UNIT_FOLDER) return 'Whole unit';
   const n = Number(folder.slice('lesson-'.length));
-  return `Lesson ${n}: ${LESSON_TITLES[n - 1] ?? ''}`;
+  if (n === 0) return `Introduction: ${LESSON_TITLES[0]}`;
+  return `Lesson ${n}: ${LESSON_TITLES[n] ?? ''}`;
 }

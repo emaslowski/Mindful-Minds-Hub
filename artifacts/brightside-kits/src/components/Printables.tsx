@@ -71,9 +71,10 @@ export function Printables({ code }: { code: string }) {
           <Eyebrow tone="sage">Lesson printables</Eyebrow>
           <h2 id="printables-heading" className="mt-2 font-display text-2xl font-bold text-cocoa">Printables for every lesson</h2>
           <p className="mt-2 max-w-2xl text-cocoa-soft">
-            Student workbook pages, teacher printables and the slides for each of the 12 lessons.{' '}
-            <strong className="font-semibold text-cocoa">Open</strong> shows a PDF in a new tab so you can print it;{' '}
-            <strong className="font-semibold text-cocoa">Download</strong> saves a copy. The editable PowerPoint files are under Whole unit.
+            Lesson slides, student workbook pages and teacher printables for the introduction and all 13 lessons,
+            each as an editable PowerPoint file and as a PDF.{' '}
+            <strong className="font-semibold text-cocoa">Open</strong> shows a file in a new tab;{' '}
+            <strong className="font-semibold text-cocoa">Download</strong> saves a copy you can edit or print. The complete decks are under Whole unit.
           </p>
         </div>
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sage-soft text-sage">
