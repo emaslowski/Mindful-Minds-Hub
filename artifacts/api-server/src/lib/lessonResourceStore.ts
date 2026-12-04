@@ -1,10 +1,21 @@
 import type { Request, Response } from 'express';
 import { objectStorageClient, parseObjectPath } from './objectStorage';
-import { FOLDERS, contentTypeFor, folderTitle } from './lessonResources';
+import {
+  FOLDERS,
+  GRADES,
+  UNITS,
+  contentTypeFor,
+  folderTitle,
+  gradeTitle,
+  programSection,
+  unitSections,
+  unitTitle,
+} from './lessonResources';
 
 /**
  * Reads the lesson printables library from Google Cloud Storage:
- *   <PRIVATE_OBJECT_DIR>/lesson-resources/<folder>/<filename>
+ *   <PRIVATE_OBJECT_DIR>/lesson-resources/grade-G/unit-N/<section>/<filename>
+ *   <PRIVATE_OBJECT_DIR>/lesson-resources/grade-G/program/manual/<filename>
  * Authorization is the caller's job (a school access code on the kits site).
  */
 
@@ -22,6 +33,20 @@ export interface LessonResourceSection {
   files: LessonResourceFile[];
 }
 
+export interface LibraryUnit {
+  unit: number;
+  title: string;
+  sections: LessonResourceSection[];
+}
+
+export interface LibraryGrade {
+  grade: number;
+  title: string;
+  /** The grade's four-unit Teacher's Manual. */
+  program: LessonResourceSection;
+  units: LibraryUnit[];
+}
+
 function libraryRoot(): { bucketName: string; prefix: string } {
   const dir = process.env.PRIVATE_OBJECT_DIR || '';
   if (!dir) throw new Error('PRIVATE_OBJECT_DIR not set. Set it to a /bucket/folder path in your Google Cloud Storage bucket.');
@@ -29,13 +54,14 @@ function libraryRoot(): { bucketName: string; prefix: string } {
   return { bucketName, prefix: objectName };
 }
 
-export async function listLibrary(): Promise<LessonResourceSection[]> {
+/** Every file in the library, grouped by folder (only folders the library knows). */
+export async function listLibraryFiles(): Promise<Map<string, LessonResourceFile[]>> {
   const { bucketName, prefix } = libraryRoot();
   const [objects] = await objectStorageClient.bucket(bucketName).getFiles({ prefix: `${prefix}/` });
   const byFolder = new Map<string, LessonResourceFile[]>(FOLDERS.map((f) => [f, []]));
   for (const object of objects) {
     const rel = object.name.slice(prefix.length + 1);
-    const slash = rel.indexOf('/');
+    const slash = rel.lastIndexOf('/');
     if (slash < 0) continue;
     const folder = rel.slice(0, slash);
     const name = rel.slice(slash + 1);
@@ -48,10 +74,26 @@ export async function listLibrary(): Promise<LessonResourceSection[]> {
       updatedAt: object.metadata.updated ? String(object.metadata.updated) : null,
     });
   }
-  return FOLDERS.map((folder) => ({
-    folder,
-    title: folderTitle(folder),
-    files: byFolder.get(folder)!.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })),
+  for (const files of byFolder.values()) files.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+  return byFolder;
+}
+
+export function sectionFor(byFolder: Map<string, LessonResourceFile[]>, folder: string): LessonResourceSection {
+  return { folder, title: folderTitle(folder), files: byFolder.get(folder) ?? [] };
+}
+
+/** The library for the given grades (a classroom sees its grade, a district sees all four). */
+export async function listLibrary(grades: readonly number[] = GRADES): Promise<LibraryGrade[]> {
+  const byFolder = await listLibraryFiles();
+  return grades.map((grade) => ({
+    grade,
+    title: gradeTitle(grade),
+    program: sectionFor(byFolder, programSection(grade)),
+    units: UNITS.map((u) => ({
+      unit: u.n,
+      title: unitTitle(u.n),
+      sections: unitSections(grade, u.n).map((folder) => sectionFor(byFolder, folder)),
+    })),
   }));
 }
 

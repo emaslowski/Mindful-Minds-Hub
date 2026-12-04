@@ -88,9 +88,9 @@ export const SITE_CONTENT = {
   'kits.schools': entry({
     label: 'Kit schools (school login on the kits site)',
     page: 'Kits site → School login',
-    description: 'Schools and districts that bought a learning kit. Each has a name, the access code printed in their welcome email (letters, numbers and dashes; not case-sensitive), the URL of their hub (the student site; the teacher sign-in is that URL plus /studio/), and an optional note shown to them after signing in. On the kits site, a school types its code on the School login page to get its links. Add an entry when a kit is sold; remove the demo entry when you no longer need it.',
+    description: 'Schools and districts that bought a learning kit. Each has a name, the access code printed in their welcome email (letters, numbers and dashes; not case-sensitive), the URL of their hub (the student site; the teacher sign-in is that URL plus /studio/), an optional note shown to them after signing in, and optional grades (for example "3,5") that limit which grade editions the school sees in the printables library; leave grades empty for a district, which sees all four. On the kits site, a school types its code on the School login page to get its links. Add an entry when a kit is sold; remove the demo entry when you no longer need it.',
     default: [
-      { name: 'Demo School', code: 'BRIGHT-DEMO', hubUrl: 'https://thebrightsidehub-480156548115.us-east1.run.app', note: 'This is the demo hub. Your school gets its own address when your kit is set up.' },
+      { name: 'Demo School', code: 'BRIGHT-DEMO', grades: '', hubUrl: 'https://thebrightsidehub-480156548115.us-east1.run.app', note: 'This is the demo hub. Your school gets its own address when your kit is set up.' },
     ],
   }),
   'site.rules': entry({
