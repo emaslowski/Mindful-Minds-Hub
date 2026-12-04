@@ -106,7 +106,9 @@ export async function streamLibraryFile(folder: string, name: string, req: Reque
   const [metadata] = await file.getMetadata();
   const disposition = req.query.download === '1' ? 'attachment' : 'inline';
   res.setHeader('Content-Type', String(metadata.contentType ?? contentTypeFor(name)));
-  if (metadata.size) res.setHeader('Content-Length', String(metadata.size));
+  // Cloud Run rejects a response over 32 MiB unless it is chunked, so the big manuals go out without a Content-Length.
+  const size = Number(metadata.size ?? 0);
+  if (size && size < 30 * 1024 * 1024) res.setHeader('Content-Length', String(size));
   res.setHeader('Content-Disposition', `${disposition}; filename*=UTF-8''${encodeURIComponent(name)}`);
   res.setHeader('Cache-Control', 'private, max-age=300');
   res.setHeader('X-Content-Type-Options', 'nosniff');
