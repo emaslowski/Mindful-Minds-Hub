@@ -22,9 +22,60 @@ export interface SiteContentEntry<T = unknown> {
   /** Site page the content appears on, e.g. "Home". */
   page: string;
   default: T;
+  /** Extra rules beyond the shape (allowed words, unique ids…). Returns a problem, or null. */
+  check?: (value: T) => string | null;
 }
 
 function entry<T>(e: SiteContentEntry<T>): SiteContentEntry<T> { return e; }
+
+// ── Layout and look ─────────────────────────────────────────────────────────
+export const SITE_THEMES = ['sunrise', 'ocean', 'meadow', 'berry', 'sunset', 'slate'] as const;
+export const SITE_CORNERS = ['rounded', 'soft', 'square'] as const;
+export const SITE_HEADING_FONTS = ['classic', 'friendly', 'playful'] as const;
+export const HOME_SECTION_IDS = ['hero', 'photo', 'banner', 'updates', 'centers', 'crafts', 'creators', 'process', 'more'] as const;
+export type SiteTheme = (typeof SITE_THEMES)[number];
+export type HomeSectionId = (typeof HOME_SECTION_IDS)[number];
+
+export interface SiteLayout {
+  theme: string;
+  corners: string;
+  headingFont: string;
+  homeSections: { id: string; show: boolean }[];
+  nav: { href: string; label: string; show: boolean }[];
+  headerButtons: { checkIn: boolean; review: boolean; studio: boolean };
+  footer: { tagline: string; note: string; showLandscape: boolean };
+}
+
+export const DEFAULT_SITE_LAYOUT: SiteLayout = {
+  theme: 'sunrise',
+  corners: 'rounded',
+  headingFont: 'classic',
+  homeSections: HOME_SECTION_IDS.map((id) => ({ id, show: true })),
+  nav: [
+    { href: '/', label: 'Home', show: true },
+    { href: '/events', label: 'Events', show: true },
+    { href: '/contact', label: 'Contact Us', show: true },
+  ],
+  headerButtons: { checkIn: true, review: true, studio: true },
+  footer: { tagline: 'Learn. Create. Connect. Belong.', note: 'Same students. Brighter days.', showLandscape: true },
+};
+
+function checkSiteLayout(v: SiteLayout): string | null {
+  if (!(SITE_THEMES as readonly string[]).includes(v.theme)) return `theme must be one of ${SITE_THEMES.join(', ')}`;
+  if (!(SITE_CORNERS as readonly string[]).includes(v.corners)) return `corners must be one of ${SITE_CORNERS.join(', ')}`;
+  if (!(SITE_HEADING_FONTS as readonly string[]).includes(v.headingFont)) return `headingFont must be one of ${SITE_HEADING_FONTS.join(', ')}`;
+  const ids = v.homeSections.map((s) => s.id);
+  for (const id of ids) if (!(HOME_SECTION_IDS as readonly string[]).includes(id)) return `unknown homepage section "${id}"; use ${HOME_SECTION_IDS.join(', ')}`;
+  if (new Set(ids).size !== ids.length) return 'each homepage section may appear once';
+  if (!v.homeSections.some((s) => s.id === 'centers' && s.show)) return 'the centers section (the tiles) must stay shown';
+  for (const link of v.nav) {
+    if (!link.href.startsWith('/') || /\s/.test(link.href)) return `nav href "${link.href}" must be a path on this site, like /events`;
+    if (!link.label.trim() || link.label.length > 30) return 'every nav label needs 1 to 30 characters';
+  }
+  if (v.nav.length > 10) return 'keep the header to 10 links or fewer';
+  if (v.footer.tagline.length > 80 || v.footer.note.length > 80) return 'footer lines must be 80 characters or fewer';
+  return null;
+}
 
 export const SITE_CONTENT = {
   'home.hero': entry({
@@ -76,6 +127,13 @@ export const SITE_CONTENT = {
     page: 'Every page',
     description: 'The logo picture next to the site name in the header. url is the address of a picture uploaded through the Site Assistant (attach it in the chat and ask for it to become the logo; it starts with /api/site-images/), or empty to show the default sun icon. alt is a few words describing the picture for screen readers.',
     default: { url: '', alt: '' },
+  }),
+  'site.layout': entry({
+    label: 'Layout and look of the whole site',
+    page: 'Every page',
+    description: 'How the site is arranged and coloured. theme: the colour scheme, one of sunrise (warm terracotta, the default), ocean (blues and teal), meadow (greens), berry (plum and rose), sunset (coral and amber) or slate (calm blue-grey). corners: rounded, soft or square. headingFont: classic (elegant serif), friendly (rounded) or playful (handwritten). homeSections: the homepage sections in the order they appear, each {id, show}; ids are hero (headline), photo (the homepage photo), banner (tagline strip), updates (latest updates), centers (the tiles; must stay shown), crafts (Craft Corner), creators (student creator roles), process (how we create), more (the two "more ways to belong" cards). nav: the header links in order, each {href, label, show}; href is a path on this site such as /events, /learn, /move, /grow, /create, /connect, /listen, /crafts, /contact or /s/<slug> for a custom section. headerButtons: which quick buttons show in the header (checkIn, review, studio). footer: tagline (the line under the site name), note (the handwritten line on the right) and showLandscape (the hills picture).',
+    default: DEFAULT_SITE_LAYOUT,
+    check: checkSiteLayout,
   }),
   'home.creatorRoles': entry({
     label: 'Homepage "who creates" roles',
@@ -142,7 +200,34 @@ export function isSiteContentKey(key: string): key is SiteContentKey {
  * error message, or null when the value is acceptable.
  */
 export function validateSiteContent(key: SiteContentKey, value: unknown): string | null {
-  return matchShape(SITE_CONTENT[key].default, value, key);
+  const shape = matchShape(SITE_CONTENT[key].default, value, key);
+  if (shape) return shape;
+  const check = (SITE_CONTENT[key] as SiteContentEntry).check;
+  return check ? check(value) : null;
+}
+
+/**
+ * A partial update of an object-shaped entry: the given top-level fields
+ * replace the current ones (lists are replaced whole). Returns the merged
+ * value, or a problem message when the entry is not an object or the result
+ * does not validate.
+ */
+export function mergeSiteContent(key: SiteContentKey, current: unknown, patch: unknown): { value: unknown; problem: string | null } {
+  const template = SITE_CONTENT[key].default;
+  if (Array.isArray(template) || typeof template !== 'object' || template === null) return { value: current, problem: `${key} cannot be partially updated; send the whole value` };
+  if (typeof patch !== 'object' || patch === null || Array.isArray(patch)) return { value: current, problem: 'send an object with the fields to change' };
+  const base = (typeof current === 'object' && current !== null && !Array.isArray(current) ? current : template) as Record<string, unknown>;
+  const value: Record<string, unknown> = { ...base };
+  for (const [field, incoming] of Object.entries(patch as Record<string, unknown>)) {
+    if (!(field in (template as Record<string, unknown>))) return { value: current, problem: `${key} has no field "${field}"` };
+    const tmpl = (template as Record<string, unknown>)[field];
+    const cur = base[field];
+    // A nested object (headerButtons, footer) merges too; anything else is replaced.
+    value[field] = tmpl && typeof tmpl === 'object' && !Array.isArray(tmpl) && incoming && typeof incoming === 'object' && !Array.isArray(incoming)
+      ? { ...(cur as Record<string, unknown>), ...(incoming as Record<string, unknown>) }
+      : incoming;
+  }
+  return { value, problem: validateSiteContent(key, value) };
 }
 
 function matchShape(template: unknown, value: unknown, path: string): string | null {

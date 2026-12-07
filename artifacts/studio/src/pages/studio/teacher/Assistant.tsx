@@ -25,6 +25,7 @@ const STARTERS = [
   'Approve all pending comments that are kind and on topic.',
   'Fix the spelling in the Learn page titled "…"',
   'Attach our school logo and make it the site logo.',
+  'Switch the site to the ocean colour theme and move the Craft Corner above the tiles.',
 ];
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];

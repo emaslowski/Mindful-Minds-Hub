@@ -5,13 +5,7 @@ import { Button } from "@workspace/mind-matters-ds/components/ui/button";
 import { CheckCircle, Home, LogIn, LogOut, PenLine, Star, Sun, User } from "lucide-react";
 import { ContentComments, normalizePublicCommentSection } from "@/components/ContentComments";
 import { useSiteSections } from "@/lib/sections";
-import { useSiteContent } from "@/lib/siteContent";
-
-const BUILT_IN_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/events", label: "Events" },
-  { href: "/contact", label: "Contact Us" },
-];
+import { useSiteContent, useSiteLayout } from "@/lib/siteContent";
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -19,11 +13,21 @@ export function Layout({ children }: { children: ReactNode }) {
   const { data: customSections } = useSiteSections();
   // A logo picture set through the Site Assistant replaces the sun icon.
   const logo = useSiteContent("site.logo");
-  // Teacher-created sections slot in after the built-in links.
+  // Teachers arrange the header, theme and footer through the Site Assistant (site.layout).
+  const layout = useSiteLayout();
+  // Header links from the layout, then teacher-created sections.
   const mainLinks = [
-    ...BUILT_IN_LINKS,
+    ...layout.nav.filter((l) => l.show).map((l) => ({ href: l.href, label: l.label })),
     ...(customSections ?? []).filter((s) => s.showInNav).map((s) => ({ href: s.path, label: s.emoji ? `${s.emoji} ${s.title}` : s.title })),
   ];
+
+  // The colour theme, corner style and heading font are CSS presets keyed by these attributes (see index.css).
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = layout.theme;
+    root.dataset.corners = layout.corners;
+    root.dataset.headingFont = layout.headingFont;
+  }, [layout.theme, layout.corners, layout.headingFont]);
 
   useLayoutEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -78,15 +82,21 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <Button asChild size="sm" variant="amber" data-testid="link-check-in">
-              <Link href="/checkin"><CheckCircle aria-hidden="true" />Check In</Link>
-            </Button>
-            <Button asChild size="sm" variant="secondary" data-testid="link-review">
-              <Link href="/review"><Star aria-hidden="true" />Review</Link>
-            </Button>
-            <Button asChild size="sm" variant="default" data-testid="link-student-studio">
-              <a href="/studio/"><PenLine aria-hidden="true" />Student Studio</a>
-            </Button>
+            {layout.headerButtons.checkIn && (
+              <Button asChild size="sm" variant="amber" data-testid="link-check-in">
+                <Link href="/checkin"><CheckCircle aria-hidden="true" />Check In</Link>
+              </Button>
+            )}
+            {layout.headerButtons.review && (
+              <Button asChild size="sm" variant="secondary" data-testid="link-review">
+                <Link href="/review"><Star aria-hidden="true" />Review</Link>
+              </Button>
+            )}
+            {layout.headerButtons.studio && (
+              <Button asChild size="sm" variant="default" data-testid="link-student-studio">
+                <a href="/studio/"><PenLine aria-hidden="true" />Student Studio</a>
+              </Button>
+            )}
 
             {isAuthenticated ? (
               <div className="flex items-center gap-2 border-l border-border pl-2">

@@ -351,6 +351,68 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
     toRequest: (i) => ({ method: 'PUT', path: '/teacher/site-content/home.photo', body: { value: { url: String(i.url ?? ''), caption: String(i.caption ?? '') } } }),
     summarize: (i) => (i.url ? 'Show the attached photo on the homepage' : 'Remove the homepage photo'),
   },
+  // ── Layout and look ──────────────────────────────────────────────────────
+  {
+    name: 'set_site_theme',
+    mode: 'write',
+    description: 'Change the look of the whole site: the colour theme, how rounded the corners are, and the heading font. Send only the fields to change.',
+    inputSchema: obj({
+      theme: str('Colour scheme.', { enum: ['sunrise', 'ocean', 'meadow', 'berry', 'sunset', 'slate'] }),
+      corners: str('Corner style.', { enum: ['rounded', 'soft', 'square'] }),
+      headingFont: str('Heading font: classic (elegant serif), friendly (rounded), playful (handwritten).', { enum: ['classic', 'friendly', 'playful'] }),
+    }),
+    toRequest: (i) => ({ method: 'PATCH', path: '/teacher/site-content/site.layout', body: { patch: pick(i, ['theme', 'corners', 'headingFont']) } }),
+    summarize: (i) => 'Change the site look: ' + Object.entries(pick(i, ['theme', 'corners', 'headingFont'])).map(([k, v]) => `${k} ${v}`).join(', '),
+  },
+  {
+    name: 'set_home_layout',
+    mode: 'write',
+    description: 'Reorder, hide or show the sections of the homepage. Send the complete list in the order they should appear (read site.layout with get_site_content first). Section ids: hero (headline), photo (the homepage photo), banner (tagline strip), updates (latest updates), centers (the tiles; must stay shown), crafts (Craft Corner), creators (student creator roles), process (how we create), more (the two "more ways to belong" cards).',
+    inputSchema: obj({
+      sections: {
+        type: 'array', minItems: 1, maxItems: 9,
+        description: 'Every homepage section, in order.',
+        items: obj({ id: str('Section id.', { enum: ['hero', 'photo', 'banner', 'updates', 'centers', 'crafts', 'creators', 'process', 'more'] }), show: { type: 'boolean' } }, ['id', 'show']),
+      },
+    }, ['sections']),
+    toRequest: (i) => ({ method: 'PATCH', path: '/teacher/site-content/site.layout', body: { patch: { homeSections: i.sections } } }),
+    summarize: (i) => {
+      const s = (i.sections as { id: string; show: boolean }[]) ?? [];
+      const hidden = s.filter((x) => !x.show).map((x) => x.id);
+      return 'Rearrange the homepage: ' + s.filter((x) => x.show).map((x) => x.id).join(' → ') + (hidden.length ? ` (hidden: ${hidden.join(', ')})` : '');
+    },
+  },
+  {
+    name: 'set_site_navigation',
+    mode: 'write',
+    description: 'Change the links in the site header (rename, reorder, hide, or add a link to any page of this site) and which quick buttons show. links replaces the whole list, so read site.layout with get_site_content first. Teacher-created sections appear after these links on their own; do not add them here.',
+    inputSchema: obj({
+      links: {
+        type: 'array', maxItems: 10,
+        description: 'Every header link, in order.',
+        items: obj({
+          href: str('A path on this site, e.g. /events, /learn, /move, /grow, /create, /connect, /listen, /crafts, /contact.', { pattern: '^/[^\\s]*$' }),
+          label: str('Link text, 1 to 30 characters.', { minLength: 1, maxLength: 30 }),
+          show: { type: 'boolean' },
+        }, ['href', 'label', 'show']),
+      },
+      headerButtons: obj({ checkIn: { type: 'boolean' }, review: { type: 'boolean' }, studio: { type: 'boolean' } }),
+    }),
+    toRequest: (i) => ({ method: 'PATCH', path: '/teacher/site-content/site.layout', body: { patch: { ...(i.links !== undefined ? { nav: i.links } : {}), ...(i.headerButtons !== undefined ? { headerButtons: i.headerButtons } : {}) } } }),
+    summarize: (i) => (i.links ? `Change the header links: ${((i.links as { label: string; show: boolean }[]) ?? []).filter((l) => l.show).map((l) => l.label).join(', ')}` : 'Change the header buttons'),
+  },
+  {
+    name: 'set_footer_text',
+    mode: 'write',
+    description: 'Change the footer: the tagline under the site name, the handwritten note on the right, and whether the hills picture shows. Send only the fields to change.',
+    inputSchema: obj({
+      tagline: str('Line under the site name, up to 80 characters.', { maxLength: 80 }),
+      note: str('Handwritten line on the right, up to 80 characters.', { maxLength: 80 }),
+      showLandscape: { type: 'boolean', description: 'Show the hills picture.' },
+    }),
+    toRequest: (i) => ({ method: 'PATCH', path: '/teacher/site-content/site.layout', body: { patch: { footer: pick(i, ['tagline', 'note', 'showLandscape']) } } }),
+    summarize: () => 'Change the footer text',
+  },
   {
     name: 'reset_site_content',
     mode: 'write',

@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@workspace/mind-matters-ds/components/ui/button";
@@ -5,7 +6,7 @@ import { Card } from "@workspace/mind-matters-ds/components/ui/card";
 import { WaveFooter } from "@/components/WaveFooter";
 import { HomeUpdates } from "@/components/HomeUpdates";
 import { HomeCrafts } from "@/components/HomeCrafts";
-import { useSiteContent } from "@/lib/siteContent";
+import { useSiteContent, useSiteLayout } from "@/lib/siteContent";
 
 /** Tile images are either a file from the built-in tile set or the address of a picture uploaded through the Site Assistant. */
 function tileImageSrc(image: string): string {
@@ -24,16 +25,23 @@ function SectionHeading({ children, id }: { children: string; id?: string }) {
   );
 }
 
+/**
+ * The homepage is a list of sections that teachers can reorder, hide or show
+ * through the Site Assistant (site.layout → homeSections). Each section renders
+ * on its own, so the order of the list is the order on the page.
+ */
 export default function Home() {
   const hero = useSiteContent("home.hero");
   const centers = useSiteContent("home.centers");
   const creatorRoles = useSiteContent("home.creatorRoles");
   const processSteps = useSiteContent("home.processSteps");
   const photo = useSiteContent("home.photo");
+  const layout = useSiteLayout();
   const [bannerLine1, ...bannerRest] = hero.bannerTagline.split(/(?<=\.)\s+/);
-  return (
-    <div className="home-page w-full pb-8">
-      <section className="mx-auto w-full max-w-6xl px-2 pb-8 pt-5 md:pb-10 md:pt-8" aria-labelledby="home-title">
+
+  const sections: Record<string, () => ReactNode> = {
+    hero: () => (
+      <section key="hero" className="mx-auto w-full max-w-6xl px-2 pb-8 pt-5 md:pb-10 md:pt-8" aria-labelledby="home-title">
         <div className="max-w-3xl">
           <h1 id="home-title" className="font-serif text-5xl font-bold leading-[0.93] tracking-tight text-foreground sm:text-6xl md:text-7xl">
             {hero.headline}
@@ -51,15 +59,15 @@ export default function Home() {
           </p>
         </div>
       </section>
-
-      {photo.url && (
-        <figure className="mx-auto mb-8 w-full max-w-6xl px-2 md:mb-10" data-testid="home-photo">
-          <img src={photo.url} alt={photo.caption} className="max-h-[440px] w-full rounded-2xl object-cover" />
-          {photo.caption && <figcaption className="mt-2 text-center text-sm text-foreground/75">{photo.caption}</figcaption>}
-        </figure>
-      )}
-
-      <div className="mx-auto mb-8 flex w-full max-w-6xl flex-col items-start gap-3 border-y border-border px-3 py-4 sm:flex-row sm:items-center md:mb-10 md:px-6">
+    ),
+    photo: () => photo.url ? (
+      <figure key="photo" className="mx-auto mb-8 w-full max-w-6xl px-2 md:mb-10" data-testid="home-photo">
+        <img src={photo.url} alt={photo.caption} className="max-h-[440px] w-full rounded-2xl object-cover" />
+        {photo.caption && <figcaption className="mt-2 text-center text-sm text-foreground/75">{photo.caption}</figcaption>}
+      </figure>
+    ) : null,
+    banner: () => (
+      <div key="banner" className="mx-auto mb-8 flex w-full max-w-6xl flex-col items-start gap-3 border-y border-border px-3 py-4 sm:flex-row sm:items-center md:mb-10 md:px-6">
         <div className="hidden shrink-0 items-center md:flex" aria-hidden="true">
           <img src="/assets/bright/tile-13.jpg" alt="" className="h-12 w-14 object-cover" />
         </div>
@@ -71,10 +79,10 @@ export default function Home() {
           {hero.bannerMission}
         </p>
       </div>
-
-      <HomeUpdates />
-
-      <section id="bright-spots" className="mx-auto w-full max-w-6xl scroll-mt-6 px-1" aria-labelledby="bright-spots-title">
+    ),
+    updates: () => <HomeUpdates key="updates" />,
+    centers: () => (
+      <section key="centers" id="bright-spots" className="mx-auto w-full max-w-6xl scroll-mt-6 px-1" aria-labelledby="bright-spots-title">
         <SectionHeading id="bright-spots-title">{hero.centersTitle}</SectionHeading>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {centers.map((center, index) => (
@@ -101,10 +109,10 @@ export default function Home() {
           ))}
         </div>
       </section>
-
-      <HomeCrafts />
-
-      <section id="student-creators" className="mx-auto mt-10 w-full max-w-6xl scroll-mt-6" aria-labelledby="creators-title">
+    ),
+    crafts: () => <HomeCrafts key="crafts" />,
+    creators: () => (
+      <section key="creators" id="student-creators" className="mx-auto mt-10 w-full max-w-6xl scroll-mt-6" aria-labelledby="creators-title">
         <SectionHeading id="creators-title">{hero.creatorsTitle}</SectionHeading>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-7">
           {creatorRoles.map((role, index) => (
@@ -122,8 +130,9 @@ export default function Home() {
           ))}
         </div>
       </section>
-
-      <section className="mx-auto mt-10 w-full max-w-6xl" aria-labelledby="process-title">
+    ),
+    process: () => (
+      <section key="process" className="mx-auto mt-10 w-full max-w-6xl" aria-labelledby="process-title">
         <SectionHeading id="process-title">{hero.processTitle}</SectionHeading>
         <div className="w-full overflow-x-auto pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" role="region" aria-label="Creation process, scroll left to right" tabIndex={0}>
         <ol className="flex min-w-max items-center justify-center gap-8 px-1 py-2" aria-label="Our creation process, in order">
@@ -139,8 +148,9 @@ export default function Home() {
         </ol>
         </div>
       </section>
-
-      <section className="mx-auto mt-8 grid w-full max-w-6xl gap-3 md:grid-cols-2" aria-label="More ways to belong">
+    ),
+    more: () => (
+      <section key="more" className="mx-auto mt-8 grid w-full max-w-6xl gap-3 md:grid-cols-2" aria-label="More ways to belong">
         <Link href="/review" data-testid="link-voice-matters" className="group rounded-2xl focus-visible:ring-2 focus-visible:ring-ring">
           <Card className="flex items-center gap-3 border-border bg-muted/25 p-3 transition-transform group-hover:-translate-y-0.5">
             <img src="/assets/bright/voice.jpg" alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />
@@ -162,6 +172,12 @@ export default function Home() {
           </Card>
         </Link>
       </section>
+    ),
+  };
+
+  return (
+    <div className="home-page w-full pb-8">
+      {layout.homeSections.filter((s) => s.show).map((s) => sections[s.id]?.() ?? null)}
       <WaveFooter />
     </div>
   );

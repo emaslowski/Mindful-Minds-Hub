@@ -15,6 +15,61 @@
   --font-handwritten: var(--app-font-mono);
 }
 
+/*
+ * Looks teachers pick through the Site Assistant (site.layout). The Layout
+ * component writes them as data attributes on <html>; each preset overrides
+ * the design system's colour roles. "sunrise" is the design system itself.
+ */
+html[data-theme="ocean"] {
+  --background: 200 45% 94%; --foreground: 210 30% 20%; --border: 200 25% 78%; --input: 200 25% 78%;
+  --card: 200 40% 90%; --card-foreground: 210 30% 20%; --popover: 200 40% 90%; --popover-foreground: 210 30% 20%;
+  --primary: 199 65% 38%; --primary-foreground: 195 70% 95%; --secondary: 165 35% 38%; --secondary-foreground: 165 60% 95%;
+  --accent: 45 80% 58%; --accent-foreground: 210 30% 20%; --muted: 230 35% 65%; --muted-foreground: 210 30% 20%; --ring: 199 65% 38%;
+  --sidebar: 200 40% 90%; --sidebar-foreground: 210 30% 20%; --sidebar-primary: 199 65% 38%; --sidebar-primary-foreground: 195 70% 95%;
+  --sidebar-accent: 45 80% 58%; --sidebar-accent-foreground: 210 30% 20%; --sidebar-ring: 199 65% 38%;
+  --chart-1: 199 65% 38%; --chart-2: 165 35% 38%; --chart-3: 45 80% 58%; --chart-4: 230 35% 65%;
+}
+html[data-theme="meadow"] {
+  --background: 80 35% 93%; --foreground: 110 25% 18%; --border: 85 20% 76%; --input: 85 20% 76%;
+  --card: 85 35% 89%; --card-foreground: 110 25% 18%; --popover: 85 35% 89%; --popover-foreground: 110 25% 18%;
+  --primary: 130 40% 34%; --primary-foreground: 90 60% 95%; --secondary: 35 55% 48%; --secondary-foreground: 40 70% 95%;
+  --accent: 50 75% 55%; --accent-foreground: 110 25% 18%; --muted: 200 30% 62%; --muted-foreground: 110 25% 18%; --ring: 130 40% 34%;
+  --sidebar: 85 35% 89%; --sidebar-foreground: 110 25% 18%; --sidebar-primary: 130 40% 34%; --sidebar-primary-foreground: 90 60% 95%;
+  --sidebar-accent: 50 75% 55%; --sidebar-accent-foreground: 110 25% 18%; --sidebar-ring: 130 40% 34%;
+  --chart-1: 130 40% 34%; --chart-2: 35 55% 48%; --chart-3: 50 75% 55%; --chart-4: 200 30% 62%;
+}
+html[data-theme="berry"] {
+  --background: 330 40% 95%; --foreground: 320 30% 20%; --border: 325 22% 80%; --input: 325 22% 80%;
+  --card: 330 35% 91%; --card-foreground: 320 30% 20%; --popover: 330 35% 91%; --popover-foreground: 320 30% 20%;
+  --primary: 335 55% 42%; --primary-foreground: 330 60% 96%; --secondary: 270 30% 45%; --secondary-foreground: 270 60% 96%;
+  --accent: 40 75% 58%; --accent-foreground: 320 30% 20%; --muted: 190 30% 62%; --muted-foreground: 320 30% 20%; --ring: 335 55% 42%;
+  --sidebar: 330 35% 91%; --sidebar-foreground: 320 30% 20%; --sidebar-primary: 335 55% 42%; --sidebar-primary-foreground: 330 60% 96%;
+  --sidebar-accent: 40 75% 58%; --sidebar-accent-foreground: 320 30% 20%; --sidebar-ring: 335 55% 42%;
+  --chart-1: 335 55% 42%; --chart-2: 270 30% 45%; --chart-3: 40 75% 58%; --chart-4: 190 30% 62%;
+}
+html[data-theme="sunset"] {
+  --background: 30 60% 94%; --foreground: 20 35% 20%; --border: 25 30% 78%; --input: 25 30% 78%;
+  --card: 28 55% 90%; --card-foreground: 20 35% 20%; --popover: 28 55% 90%; --popover-foreground: 20 35% 20%;
+  --primary: 10 70% 48%; --primary-foreground: 30 80% 95%; --secondary: 280 30% 48%; --secondary-foreground: 280 60% 96%;
+  --accent: 42 85% 55%; --accent-foreground: 20 35% 20%; --muted: 350 45% 65%; --muted-foreground: 20 35% 20%; --ring: 10 70% 48%;
+  --sidebar: 28 55% 90%; --sidebar-foreground: 20 35% 20%; --sidebar-primary: 10 70% 48%; --sidebar-primary-foreground: 30 80% 95%;
+  --sidebar-accent: 42 85% 55%; --sidebar-accent-foreground: 20 35% 20%; --sidebar-ring: 10 70% 48%;
+  --chart-1: 10 70% 48%; --chart-2: 280 30% 48%; --chart-3: 42 85% 55%; --chart-4: 350 45% 65%;
+}
+html[data-theme="slate"] {
+  --background: 210 20% 95%; --foreground: 215 25% 18%; --border: 212 15% 78%; --input: 212 15% 78%;
+  --card: 210 18% 91%; --card-foreground: 215 25% 18%; --popover: 210 18% 91%; --popover-foreground: 215 25% 18%;
+  --primary: 215 45% 40%; --primary-foreground: 210 50% 96%; --secondary: 160 25% 40%; --secondary-foreground: 160 50% 96%;
+  --accent: 35 60% 55%; --accent-foreground: 215 25% 18%; --muted: 215 20% 62%; --muted-foreground: 215 25% 18%; --ring: 215 45% 40%;
+  --sidebar: 210 18% 91%; --sidebar-foreground: 215 25% 18%; --sidebar-primary: 215 45% 40%; --sidebar-primary-foreground: 210 50% 96%;
+  --sidebar-accent: 35 60% 55%; --sidebar-accent-foreground: 215 25% 18%; --sidebar-ring: 215 45% 40%;
+  --chart-1: 215 45% 40%; --chart-2: 160 25% 40%; --chart-3: 35 60% 55%; --chart-4: 215 20% 62%;
+}
+html[data-corners="soft"] { --radius: 0.75rem; }
+html[data-corners="square"] { --radius: 0.25rem; }
+html[data-heading-font="friendly"] { --app-font-serif: Nunito, sans-serif; }
+html[data-heading-font="playful"] { --app-font-serif: Caveat, cursive; }
+
 @layer base {
   body {
     @apply bg-background font-sans text-foreground antialiased;
