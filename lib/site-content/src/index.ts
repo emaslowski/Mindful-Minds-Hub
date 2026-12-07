@@ -53,7 +53,7 @@ export const DEFAULT_SITE_LAYOUT: SiteLayout = {
   theme: 'sunrise',
   corners: 'rounded',
   headingFont: 'classic',
-  heroAlign: 'center',
+  heroAlign: 'left',
   homeSections: HOME_SECTION_IDS.map((id) => ({ id, show: true })),
   nav: [
     { href: '/', label: 'Home', show: true },
@@ -137,7 +137,7 @@ export const SITE_CONTENT = {
   'site.layout': entry({
     label: 'Layout and look of the whole site',
     page: 'Every page',
-    description: 'How the site is arranged and coloured. theme: the colour scheme, one of sunrise (warm terracotta, the default), ocean (blues and teal), meadow (greens), berry (plum and rose), sunset (coral and amber) or slate (calm blue-grey). corners: rounded, soft or square. headingFont: classic (elegant serif), friendly (rounded) or playful (handwritten). heroAlign: center (the headline, intro and button centered on the page) or left. homeSections: the homepage sections in the order they appear, each {id, show}; ids are hero (headline), photo (the homepage photo), banner (tagline strip), updates (latest updates), centers (the tiles; must stay shown), crafts (Craft Corner), creators (student creator roles), process (how we create), more (the two "more ways to belong" cards). nav: the header links in order, each {href, label, show}; href is a path on this site such as /events, /learn, /move, /grow, /create, /connect, /listen, /crafts, /contact or /s/<slug> for a custom section. headerButtons: which quick buttons show in the header (checkIn, review, studio). footer: tagline (the line under the site name), note (the handwritten line on the right) and showLandscape (the hills picture).',
+    description: 'How the site is arranged and coloured. theme: the colour scheme, one of sunrise (warm terracotta, the default), ocean (blues and teal), meadow (greens), berry (plum and rose), sunset (coral and amber) or slate (calm blue-grey). corners: rounded, soft or square. headingFont: classic (elegant serif), friendly (rounded) or playful (handwritten). heroAlign: left (the words on the left with the round Explore button on the right, the default) or center (everything stacked and centered). homeSections: the homepage sections in the order they appear, each {id, show}; ids are hero (headline), photo (the homepage photo), banner (tagline strip), updates (latest updates), centers (the tiles; must stay shown), crafts (Craft Corner), creators (student creator roles), process (how we create), more (the two "more ways to belong" cards). nav: the header links in order, each {href, label, show}; href is a path on this site such as /events, /learn, /move, /grow, /create, /connect, /listen, /crafts, /contact or /s/<slug> for a custom section. headerButtons: which quick buttons show in the header (checkIn, review, studio). footer: tagline (the line under the site name), note (the handwritten line on the right) and showLandscape (the hills picture).',
     default: DEFAULT_SITE_LAYOUT,
     check: checkSiteLayout,
   }),

@@ -1,7 +1,6 @@
 import { type ReactNode } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "wouter";
-import { Button } from "@workspace/mind-matters-ds/components/ui/button";
 import { Card } from "@workspace/mind-matters-ds/components/ui/card";
 import { WaveFooter } from "@/components/WaveFooter";
 import { HomeUpdates } from "@/components/HomeUpdates";
@@ -43,33 +42,43 @@ export default function Home() {
     hero: () => {
       const centered = layout.heroAlign === "center";
       const beside = !!photo.url && photo.placement === "beside";
+      // The words sit on the left and the Explore button is a big round button on the right
+      // (both stack and center on phones, or everywhere when the layout says "center").
+      const exploreButton = (
+        <a
+          href="#bright-spots"
+          data-testid="link-explore-centers"
+          className="group flex h-40 w-40 flex-col items-center justify-center gap-1 rounded-full border-4 border-secondary/30 bg-secondary px-4 text-center font-serif text-xl font-bold leading-tight text-secondary-foreground shadow-md transition-transform hover:-translate-y-1 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring md:h-48 md:w-48 md:text-2xl"
+        >
+          <span className="text-balance">{hero.exploreButton}</span>
+          <ArrowDown aria-hidden="true" className="h-7 w-7 transition-transform group-hover:translate-y-1" />
+        </a>
+      );
       return (
         <section
           key="hero"
-          className={`mx-auto flex w-full max-w-6xl flex-col gap-6 px-2 pb-8 pt-5 md:pb-10 md:pt-8 ${beside && !centered ? "md:flex-row md:items-center md:justify-between" : "items-center"}`}
+          className={`mx-auto flex w-full max-w-6xl flex-col items-center gap-8 px-2 pb-8 pt-6 md:pb-10 md:pt-10 ${centered ? "" : "md:flex-row md:items-center md:justify-between md:gap-12"}`}
           aria-labelledby="home-title"
         >
-          {beside && (
-            <figure className={`mx-auto w-full max-w-[240px] md:max-w-[300px] md:shrink-0 ${centered ? "" : "order-first md:order-last"}`} data-testid="home-photo-beside">
-              <img src={photo.url} alt={photo.caption} className="max-h-[260px] w-full object-contain" />
-              {photo.caption && <figcaption className="mt-2 text-center text-sm text-foreground/75">{photo.caption}</figcaption>}
-            </figure>
-          )}
-          <div className={`max-w-3xl ${centered ? "flex flex-col items-center text-center" : ""}`}>
-            <h1 id="home-title" className="font-serif text-5xl font-bold leading-[0.93] tracking-tight text-foreground sm:text-6xl md:text-7xl">
+          <div className={`max-w-3xl ${centered ? "flex flex-col items-center text-center" : "md:flex-1"}`}>
+            <h1 id="home-title" className="text-balance font-serif text-5xl font-bold leading-[0.95] tracking-tight text-foreground sm:text-6xl">
               {hero.headline}
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/85 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/85">
               {hero.intro}
             </p>
-            <div className={`mt-5 flex flex-wrap gap-3 ${centered ? "justify-center" : ""}`}>
-              <Button asChild size="sm" variant="secondary" data-testid="link-explore-centers">
-                <a href="#bright-spots">{hero.exploreButton} <ArrowDown aria-hidden="true" /></a>
-              </Button>
-            </div>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/85" data-testid="text-home-purpose">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/75" data-testid="text-home-purpose">
               {hero.purpose}
             </p>
+          </div>
+          <div className="flex shrink-0 flex-col items-center gap-5">
+            {beside && (
+              <figure className="w-full max-w-[220px] md:max-w-[260px]" data-testid="home-photo-beside">
+                <img src={photo.url} alt={photo.caption} className="max-h-[220px] w-full object-contain" />
+                {photo.caption && <figcaption className="mt-2 text-center text-sm text-foreground/75">{photo.caption}</figcaption>}
+              </figure>
+            )}
+            {exploreButton}
           </div>
         </section>
       );
