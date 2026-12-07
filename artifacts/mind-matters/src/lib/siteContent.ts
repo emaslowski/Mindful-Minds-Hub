@@ -8,7 +8,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import {
-  DEFAULT_SITE_LAYOUT, HOME_SECTION_IDS, SITE_CONTENT, SITE_CORNERS, SITE_HEADING_FONTS, SITE_THEMES,
+  DEFAULT_SITE_LAYOUT, HERO_ALIGNS, HOME_SECTION_IDS, SITE_CONTENT, SITE_CORNERS, SITE_HEADING_FONTS, SITE_THEMES,
   type SiteContentKey, type SiteContentValue, type SiteContentValues, type SiteLayout,
 } from '@workspace/site-content';
 
@@ -49,6 +49,7 @@ export function useSiteLayout(): SiteLayout {
     theme: pick(raw.theme, SITE_THEMES, d.theme),
     corners: pick(raw.corners, SITE_CORNERS, d.corners),
     headingFont: pick(raw.headingFont, SITE_HEADING_FONTS, d.headingFont),
+    heroAlign: pick(raw.heroAlign ?? d.heroAlign, HERO_ALIGNS, d.heroAlign),
     homeSections,
     nav: (raw.nav ?? d.nav).filter((l) => typeof l.href === 'string' && l.href.startsWith('/') && l.label),
     headerButtons: { ...d.headerButtons, ...(raw.headerButtons ?? {}) },

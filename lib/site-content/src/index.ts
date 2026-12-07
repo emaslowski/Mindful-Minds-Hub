@@ -32,6 +32,7 @@ function entry<T>(e: SiteContentEntry<T>): SiteContentEntry<T> { return e; }
 export const SITE_THEMES = ['sunrise', 'ocean', 'meadow', 'berry', 'sunset', 'slate'] as const;
 export const SITE_CORNERS = ['rounded', 'soft', 'square'] as const;
 export const SITE_HEADING_FONTS = ['classic', 'friendly', 'playful'] as const;
+export const HERO_ALIGNS = ['center', 'left'] as const;
 export const HOME_SECTION_IDS = ['hero', 'photo', 'banner', 'updates', 'centers', 'crafts', 'creators', 'process', 'more'] as const;
 export type SiteTheme = (typeof SITE_THEMES)[number];
 export type HomeSectionId = (typeof HOME_SECTION_IDS)[number];
@@ -40,6 +41,8 @@ export interface SiteLayout {
   theme: string;
   corners: string;
   headingFont: string;
+  /** Where the homepage headline block sits: centered on the page or on the left. */
+  heroAlign: string;
   homeSections: { id: string; show: boolean }[];
   nav: { href: string; label: string; show: boolean }[];
   headerButtons: { checkIn: boolean; review: boolean; studio: boolean };
@@ -50,6 +53,7 @@ export const DEFAULT_SITE_LAYOUT: SiteLayout = {
   theme: 'sunrise',
   corners: 'rounded',
   headingFont: 'classic',
+  heroAlign: 'center',
   homeSections: HOME_SECTION_IDS.map((id) => ({ id, show: true })),
   nav: [
     { href: '/', label: 'Home', show: true },
@@ -64,6 +68,7 @@ function checkSiteLayout(v: SiteLayout): string | null {
   if (!(SITE_THEMES as readonly string[]).includes(v.theme)) return `theme must be one of ${SITE_THEMES.join(', ')}`;
   if (!(SITE_CORNERS as readonly string[]).includes(v.corners)) return `corners must be one of ${SITE_CORNERS.join(', ')}`;
   if (!(SITE_HEADING_FONTS as readonly string[]).includes(v.headingFont)) return `headingFont must be one of ${SITE_HEADING_FONTS.join(', ')}`;
+  if (!(HERO_ALIGNS as readonly string[]).includes(v.heroAlign)) return `heroAlign must be one of ${HERO_ALIGNS.join(', ')}`;
   const ids = v.homeSections.map((s) => s.id);
   for (const id of ids) if (!(HOME_SECTION_IDS as readonly string[]).includes(id)) return `unknown homepage section "${id}"; use ${HOME_SECTION_IDS.join(', ')}`;
   if (new Set(ids).size !== ids.length) return 'each homepage section may appear once';
@@ -132,7 +137,7 @@ export const SITE_CONTENT = {
   'site.layout': entry({
     label: 'Layout and look of the whole site',
     page: 'Every page',
-    description: 'How the site is arranged and coloured. theme: the colour scheme, one of sunrise (warm terracotta, the default), ocean (blues and teal), meadow (greens), berry (plum and rose), sunset (coral and amber) or slate (calm blue-grey). corners: rounded, soft or square. headingFont: classic (elegant serif), friendly (rounded) or playful (handwritten). homeSections: the homepage sections in the order they appear, each {id, show}; ids are hero (headline), photo (the homepage photo), banner (tagline strip), updates (latest updates), centers (the tiles; must stay shown), crafts (Craft Corner), creators (student creator roles), process (how we create), more (the two "more ways to belong" cards). nav: the header links in order, each {href, label, show}; href is a path on this site such as /events, /learn, /move, /grow, /create, /connect, /listen, /crafts, /contact or /s/<slug> for a custom section. headerButtons: which quick buttons show in the header (checkIn, review, studio). footer: tagline (the line under the site name), note (the handwritten line on the right) and showLandscape (the hills picture).',
+    description: 'How the site is arranged and coloured. theme: the colour scheme, one of sunrise (warm terracotta, the default), ocean (blues and teal), meadow (greens), berry (plum and rose), sunset (coral and amber) or slate (calm blue-grey). corners: rounded, soft or square. headingFont: classic (elegant serif), friendly (rounded) or playful (handwritten). heroAlign: center (the headline, intro and button centered on the page) or left. homeSections: the homepage sections in the order they appear, each {id, show}; ids are hero (headline), photo (the homepage photo), banner (tagline strip), updates (latest updates), centers (the tiles; must stay shown), crafts (Craft Corner), creators (student creator roles), process (how we create), more (the two "more ways to belong" cards). nav: the header links in order, each {href, label, show}; href is a path on this site such as /events, /learn, /move, /grow, /create, /connect, /listen, /crafts, /contact or /s/<slug> for a custom section. headerButtons: which quick buttons show in the header (checkIn, review, studio). footer: tagline (the line under the site name), note (the handwritten line on the right) and showLandscape (the hills picture).',
     default: DEFAULT_SITE_LAYOUT,
     check: checkSiteLayout,
   }),
@@ -217,7 +222,8 @@ export function mergeSiteContent(key: SiteContentKey, current: unknown, patch: u
   const template = SITE_CONTENT[key].default;
   if (Array.isArray(template) || typeof template !== 'object' || template === null) return { value: current, problem: `${key} cannot be partially updated; send the whole value` };
   if (typeof patch !== 'object' || patch === null || Array.isArray(patch)) return { value: current, problem: 'send an object with the fields to change' };
-  const base = (typeof current === 'object' && current !== null && !Array.isArray(current) ? current : template) as Record<string, unknown>;
+  // A value saved before a field was added gets that field's default, so older hubs keep working.
+  const base = { ...(template as Record<string, unknown>), ...((typeof current === 'object' && current !== null && !Array.isArray(current) ? current : {}) as Record<string, unknown>) };
   const value: Record<string, unknown> = { ...base };
   for (const [field, incoming] of Object.entries(patch as Record<string, unknown>)) {
     if (!(field in (template as Record<string, unknown>))) return { value: current, problem: `${key} has no field "${field}"` };

@@ -356,14 +356,15 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
   {
     name: 'set_site_theme',
     mode: 'write',
-    description: 'Change the look of the whole site: the colour theme, how rounded the corners are, and the heading font. Send only the fields to change.',
+    description: 'Change the look of the whole site: the colour theme, how rounded the corners are, the heading font, and whether the homepage headline block is centered or on the left. Send only the fields to change.',
     inputSchema: obj({
       theme: str('Colour scheme.', { enum: ['sunrise', 'ocean', 'meadow', 'berry', 'sunset', 'slate'] }),
       corners: str('Corner style.', { enum: ['rounded', 'soft', 'square'] }),
       headingFont: str('Heading font: classic (elegant serif), friendly (rounded), playful (handwritten).', { enum: ['classic', 'friendly', 'playful'] }),
+      heroAlign: str('Homepage headline block: centered on the page, or on the left.', { enum: ['center', 'left'] }),
     }),
-    toRequest: (i) => ({ method: 'PATCH', path: '/teacher/site-content/site.layout', body: { patch: pick(i, ['theme', 'corners', 'headingFont']) } }),
-    summarize: (i) => 'Change the site look: ' + Object.entries(pick(i, ['theme', 'corners', 'headingFont'])).map(([k, v]) => `${k} ${v}`).join(', '),
+    toRequest: (i) => ({ method: 'PATCH', path: '/teacher/site-content/site.layout', body: { patch: pick(i, ['theme', 'corners', 'headingFont', 'heroAlign']) } }),
+    summarize: (i) => 'Change the site look: ' + Object.entries(pick(i, ['theme', 'corners', 'headingFont', 'heroAlign'])).map(([k, v]) => `${k} ${v}`).join(', '),
   },
   {
     name: 'set_home_layout',
