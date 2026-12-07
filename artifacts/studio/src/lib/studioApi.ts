@@ -45,6 +45,10 @@ export async function studioFetch<T = unknown>(
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: 'Request failed' }));
+    // The hub's school code was set (or changed) after this page loaded, for
+    // example a teacher set it in Settings and then signed out: show the code
+    // screen instead of a dead "Request failed" on the sign-in form.
+    if (res.status === 403 && body.code === 'hub_locked') window.dispatchEvent(new CustomEvent('brightside:hub-locked'));
     throw new StudioApiError(res.status, body.error ?? `Request failed: ${res.status}`);
   }
 

@@ -28,8 +28,12 @@ export function HubAccessGate({ children }: { children?: ReactNode }) {
       .catch(() => {
         if (!cancelled) setStatus('open');
       });
+    // Any later API call refused with "hub_locked" (see studioFetch) brings the code screen up.
+    const onLocked = () => { if (!cancelled) setStatus('locked'); };
+    window.addEventListener('brightside:hub-locked', onLocked);
     return () => {
       cancelled = true;
+      window.removeEventListener('brightside:hub-locked', onLocked);
     };
   }, []);
 
