@@ -268,6 +268,99 @@ function loadClip(url: string): Promise<{ audio: HTMLAudioElement; ms: number } 
   });
 }
 
+/**
+ * Soft background music under the narration: a slow, warm chord pad made with
+ * the Web Audio API, so there is no music file to license or load. It starts on
+ * the viewer's click (browsers require that), sits well under the voice, fades
+ * in and out, and follows play, pause and mute.
+ */
+const MUSIC_GAIN = 0.045;
+const CHORD_S = 8;
+const CHORDS: number[][] = [
+  [174.61, 220.0, 261.63, 329.63], // F major 7
+  [130.81, 164.81, 196.0, 261.63], // C major
+  [110.0, 130.81, 164.81, 196.0], // A minor 7
+  [98.0, 123.47, 146.83, 196.0], // G major
+];
+
+class Music {
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private timer = 0;
+  private step = 0;
+  private running = false;
+
+  start() {
+    if (this.running) return;
+    this.running = true;
+    if (!this.ctx) {
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      this.ctx = new Ctx();
+      const master = this.ctx.createGain();
+      master.gain.value = 0;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1100;
+      filter.Q.value = 0.5;
+      master.connect(filter).connect(this.ctx.destination);
+      this.master = master;
+    }
+    void this.ctx.resume();
+    const t = this.ctx.currentTime;
+    const gain = this.master!.gain;
+    gain.cancelScheduledValues(t);
+    gain.setValueAtTime(gain.value, t);
+    gain.linearRampToValueAtTime(MUSIC_GAIN, t + 1.5);
+    this.playChord();
+  }
+
+  private playChord() {
+    if (!this.running || !this.ctx || !this.master) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const notes = CHORDS[this.step % CHORDS.length];
+    this.step += 1;
+    notes.forEach((f, i) => {
+      for (const detune of [-4, 4]) {
+        const osc = ctx.createOscillator();
+        osc.type = i === 0 ? 'sine' : 'triangle';
+        osc.frequency.value = f;
+        osc.detune.value = detune;
+        const level = i === 0 ? 0.5 : 0.28;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, now);
+        g.gain.linearRampToValueAtTime(level, now + 2.5);
+        g.gain.setValueAtTime(level, now + CHORD_S - 1.5);
+        g.gain.linearRampToValueAtTime(0, now + CHORD_S + 1.5);
+        osc.connect(g).connect(this.master!);
+        osc.start(now);
+        osc.stop(now + CHORD_S + 1.6);
+      }
+    });
+    this.timer = window.setTimeout(() => this.playChord(), CHORD_S * 1000);
+  }
+
+  stop() {
+    if (!this.running) return;
+    this.running = false;
+    window.clearTimeout(this.timer);
+    if (!this.ctx || !this.master) return;
+    const t = this.ctx.currentTime;
+    const gain = this.master.gain;
+    gain.cancelScheduledValues(t);
+    gain.setValueAtTime(gain.value, t);
+    gain.linearRampToValueAtTime(0, t + 0.8);
+  }
+
+  close() {
+    this.stop();
+    void this.ctx?.close();
+    this.ctx = null;
+    this.master = null;
+  }
+}
+
 export function Explainer({ className }: { className?: string }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -372,6 +465,15 @@ export function Explainer({ className }: { className?: string }) {
     a.play().catch(() => { /* blocked until the viewer interacts; the scene still plays */ });
     return () => a.pause();
   }, [playing, index, run, clips, muted]);
+
+  // Background music, only in sound mode: on while playing and not muted.
+  const musicRef = useRef<Music | null>(null);
+  useEffect(() => {
+    if (!hasVoice) return;
+    if (playing && !muted) (musicRef.current ??= new Music()).start();
+    else musicRef.current?.stop();
+  }, [playing, muted, hasVoice]);
+  useEffect(() => () => musicRef.current?.close(), []);
 
   // Pause when the player scrolls out of view, resume when it comes back.
   const pausedByScroll = useRef(false);
@@ -503,8 +605,8 @@ export function Explainer({ className }: { className?: string }) {
               onClick={() => setMuted((m) => !m)}
               aria-pressed={muted}
               className={clsx('shrink-0 rounded-lg p-1.5 transition', muted ? 'text-cocoa-soft hover:bg-cocoa/10' : 'bg-mustard-soft text-cocoa')}
-              aria-label={muted ? 'Turn the narration on' : 'Mute the narration'}
-              title={muted ? 'Narration off' : 'Narration on'}
+              aria-label={muted ? 'Turn the sound on' : 'Mute the sound'}
+              title={muted ? 'Sound off' : 'Sound on'}
             >
               {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
             </button>
@@ -512,7 +614,7 @@ export function Explainer({ className }: { className?: string }) {
         </div>
       </div>
       <p className="mt-2 text-center text-xs text-cocoa-soft">
-        About {minutes} minutes · {SCENES.length} scenes · {hasVoice ? 'narrated, with captions' : 'captions included'}
+        About {minutes} minutes · {SCENES.length} scenes · {hasVoice ? 'narrated, with music and captions' : 'captions included'}
       </p>
     </div>
   );
