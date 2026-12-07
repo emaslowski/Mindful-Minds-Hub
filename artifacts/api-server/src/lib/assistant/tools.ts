@@ -343,13 +343,14 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
   {
     name: 'set_home_photo',
     mode: 'write',
-    description: 'Show a photo under the headline on the homepage, with an optional caption. Use the address of a picture the teacher attached in this chat (it starts with /api/site-images/). An empty url removes the photo.',
+    description: 'Put a picture on the homepage: beside the big headline (a school logo or crest next to "A brighter school starts with us") or under it (a wide photo). Use the address of a picture the teacher attached in this chat (it starts with /api/site-images/). An empty url removes the picture.',
     inputSchema: obj({
-      url: str('The attached picture\'s address, starting with /api/site-images/, or "" to remove the photo.'),
-      caption: str('A short caption shown under the photo, or "".', { maxLength: 200 }),
+      url: str('The attached picture\'s address, starting with /api/site-images/, or "" to remove the picture.'),
+      placement: str('"beside" puts it to the right of the headline (logos, crests); "under" shows it full width under the headline (photos). Default "under".', { enum: ['beside', 'under'] }),
+      caption: str('A short caption shown under the picture, or "".', { maxLength: 200 }),
     }, ['url']),
-    toRequest: (i) => ({ method: 'PUT', path: '/teacher/site-content/home.photo', body: { value: { url: String(i.url ?? ''), caption: String(i.caption ?? '') } } }),
-    summarize: (i) => (i.url ? 'Show the attached photo on the homepage' : 'Remove the homepage photo'),
+    toRequest: (i) => ({ method: 'PUT', path: '/teacher/site-content/home.photo', body: { value: { url: String(i.url ?? ''), caption: String(i.caption ?? ''), placement: i.placement === 'beside' ? 'beside' : 'under' } } }),
+    summarize: (i) => (i.url ? `Show the attached picture ${i.placement === 'beside' ? 'beside the homepage headline' : 'under the homepage headline'}` : 'Remove the homepage picture'),
   },
   // ── Layout and look ──────────────────────────────────────────────────────
   {

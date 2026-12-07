@@ -41,7 +41,13 @@ export default function Home() {
 
   const sections: Record<string, () => ReactNode> = {
     hero: () => (
-      <section key="hero" className="mx-auto w-full max-w-6xl px-2 pb-8 pt-5 md:pb-10 md:pt-8" aria-labelledby="home-title">
+      <section key="hero" className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-2 pb-8 pt-5 md:flex-row md:items-center md:justify-between md:pb-10 md:pt-8" aria-labelledby="home-title">
+        {photo.url && photo.placement === "beside" && (
+          <figure className="order-first mx-auto w-full max-w-[240px] md:order-last md:max-w-[300px] md:shrink-0" data-testid="home-photo-beside">
+            <img src={photo.url} alt={photo.caption} className="max-h-[260px] w-full object-contain" />
+            {photo.caption && <figcaption className="mt-2 text-center text-sm text-foreground/75">{photo.caption}</figcaption>}
+          </figure>
+        )}
         <div className="max-w-3xl">
           <h1 id="home-title" className="font-serif text-5xl font-bold leading-[0.93] tracking-tight text-foreground sm:text-6xl md:text-7xl">
             {hero.headline}
@@ -60,7 +66,7 @@ export default function Home() {
         </div>
       </section>
     ),
-    photo: () => photo.url ? (
+    photo: () => photo.url && photo.placement !== "beside" ? (
       <figure key="photo" className="mx-auto mb-8 w-full max-w-6xl px-2 md:mb-10" data-testid="home-photo">
         <img src={photo.url} alt={photo.caption} className="max-h-[440px] w-full rounded-2xl object-cover" />
         {photo.caption && <figcaption className="mt-2 text-center text-sm text-foreground/75">{photo.caption}</figcaption>}

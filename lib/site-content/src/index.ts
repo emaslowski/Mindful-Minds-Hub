@@ -119,8 +119,9 @@ export const SITE_CONTENT = {
   'home.photo': entry({
     label: 'Homepage photo',
     page: 'Home',
-    description: 'An optional photo shown under the headline on the homepage, with a short caption. url is the address of a picture uploaded through the Site Assistant (attach it in the chat; it starts with /api/site-images/). Leave url empty to show no photo.',
-    default: { url: '', caption: '' },
+    description: 'An optional picture on the homepage: a photo or the school logo. url is the address of a picture uploaded through the Site Assistant (attach it in the chat; it starts with /api/site-images/). placement is "beside" (to the right of the big headline, good for a logo or crest) or "under" (a wide photo under the headline, good for a landscape). caption is a short line under the picture, or empty. Leave url empty to show no picture.',
+    default: { url: '', caption: '', placement: 'under' },
+    check: (v) => (['under', 'beside'].includes(v.placement) ? null : 'placement must be "under" or "beside"'),
   }),
   'site.logo': entry({
     label: 'Site logo (top-left corner of every page)',
