@@ -195,23 +195,23 @@ const PICTURES: Record<string, () => ReactNode> = {
   who: () => (
     <div className="flex h-full flex-col justify-center">
       <Eyebrow>Who it is for</Eyebrow>
-      <Title>A classroom, a school, or a whole district.</Title>
-      <div className="mt-6 grid grid-cols-3 gap-3">
+      <Title className="text-[24px]">A classroom, a school, or a whole district.</Title>
+      <div className="mt-3 grid grid-cols-3 gap-3">
         {[
           { icon: Users, title: 'Classroom', text: 'One teacher, one class, one grade' },
           { icon: School, title: 'School', text: 'Up to 10 classrooms, any mix of grades' },
           { icon: Building2, title: 'District', text: 'Every school, every grade edition' },
         ].map((p, i) => (
-          <div key={p.title} style={d(400 + i * 400)} className={clsx('vg-pop rounded-xl p-4', TINTS[i])}>
-            <p.icon aria-hidden="true" className="h-7 w-7 text-coral" />
-            <p className="mt-1.5 font-display text-lg font-bold text-cocoa">{p.title}</p>
-            <p className="text-sm leading-snug text-cocoa-soft">{p.text}</p>
+          <div key={p.title} style={d(400 + i * 400)} className={clsx('vg-pop rounded-xl px-3 py-2.5', TINTS[i])}>
+            <p.icon aria-hidden="true" className="h-6 w-6 text-coral" />
+            <p className="mt-1 font-display text-base font-bold text-cocoa">{p.title}</p>
+            <p className="text-xs leading-snug text-cocoa-soft">{p.text}</p>
           </div>
         ))}
       </div>
-      <div style={d(2000)} className="vg-rise mt-4 flex flex-wrap gap-2">
-        {['+ On-site professional development', '+ Site Assistant for teachers', '+ Extra workbooks and manuals'].map((t) => (
-          <span key={t} className="rounded-full border border-cocoa/15 bg-paper px-3 py-1 font-display text-xs font-semibold text-cocoa">{t}</span>
+      <div style={d(2000)} className="vg-rise mt-3 flex flex-nowrap gap-2">
+        {['+ On-site professional development', '+ Site Assistant', '+ Extra workbooks'].map((t) => (
+          <span key={t} className="whitespace-nowrap rounded-full border border-cocoa/15 bg-paper px-3 py-1 font-display text-[11px] font-semibold text-cocoa">{t}</span>
         ))}
       </div>
     </div>
@@ -220,9 +220,9 @@ const PICTURES: Record<string, () => ReactNode> = {
     <div className="flex h-full flex-col justify-center">
       <Eyebrow>What students say</Eyebrow>
       <Title>In their own words.</Title>
-      <ul className="mt-5 grid grid-cols-2 gap-3">
-        {TESTIMONIALS.map((t, i) => (
-          <li key={t.quote} style={d(400 + i * 1200)} className="vg-rise rounded-xl bg-paper p-3.5 shadow-card">
+      <ul className="mt-4 grid grid-cols-2 gap-3">
+        {[TESTIMONIALS[0], TESTIMONIALS[3]].map((t, i) => (
+          <li key={t.quote} style={d(400 + i * 1600)} className="vg-rise rounded-xl bg-paper p-3.5 shadow-card">
             <span aria-hidden="true" className="font-display text-3xl leading-none text-mustard">“</span>
             <p className="-mt-1 text-sm leading-snug text-cocoa">{t.quote}</p>
             <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-coral">{t.who}</p>
