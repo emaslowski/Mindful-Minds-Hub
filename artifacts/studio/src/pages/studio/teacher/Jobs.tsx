@@ -45,7 +45,7 @@ function JobForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="bg-white border-[#d5cabe]"
-          placeholder="e.g. Video Producers"
+          placeholder="e.g. Podcasts & Videos"
         />
       </div>
 

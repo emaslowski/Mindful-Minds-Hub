@@ -9,21 +9,26 @@ import {
 import { eq } from 'drizzle-orm';
 import { logger } from './logger';
 
+// One job group per homepage center, so the Command Center matches the site.
+// "Podcasts & Videos" gets the video-production powers (any title with video or
+// podcast in it does); an "Editors & Designers" group, if a teacher adds one,
+// becomes the peer-review step before teacher review.
 const DEFAULT_JOBS = [
-  'Blog Writer',
-  'Researcher',
-  'Podcast Producer',
-  'Podcast Host',
-  'Creative Designer',
-  'Wellness Activity Creator',
-  'Calm Corner Designer',
-  'Movement Team',
-  'Healthy Habits Team',
-  'Community Events Team',
-  'Research / Fact Checker',
-  'Editor',
-  'Website Organization Team',
-  'Data & Survey Team',
+  'Student Stories & Blogs',
+  'Podcasts & Videos',
+  'Art & Drawing Studio',
+  'Craft Corner',
+  'Games & Challenges',
+  'Plants & Gardening',
+  'Journaling Center',
+  'Movement & Sports',
+  'Music & Mindful Moments',
+  'Cooking & Healthy Recipes',
+  'Language Corner',
+  'Friendship & Belonging',
+  'School & Community Events',
+  'Groups & Connections',
+  'ASMR',
 ];
 
 const DEFAULT_TEAMS = [

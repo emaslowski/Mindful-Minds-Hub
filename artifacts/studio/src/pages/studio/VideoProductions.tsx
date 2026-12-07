@@ -14,7 +14,7 @@ export default function VideoProductions() {
     return (
       <StudioLayout>
         <StudioPage title="Video Production Queue">
-          <div className="rounded-xl border border-[#d5cabe] bg-[#eee6d8] p-5 text-sm text-[#453329]">This queue is available to the Video Producers group.</div>
+          <div className="rounded-xl border border-[#d5cabe] bg-[#eee6d8] p-5 text-sm text-[#453329]">This queue is for the job group that makes videos (Podcasts & Videos, or any group with video or podcast in its name).</div>
         </StudioPage>
       </StudioLayout>
     );

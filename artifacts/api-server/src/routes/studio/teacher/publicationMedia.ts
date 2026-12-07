@@ -78,7 +78,7 @@ router.post('/teacher/projects/:id/publication-media/import-video', requireStudi
   const [production] = await db.select().from(productions).where(eq(productions.projectId, projectId));
   if (!production || production.status !== 'uploaded' || !production.objectPath ||
     !production.filename || !production.mimeType || !production.size) {
-    res.status(409).json({ error: 'The Video Producers must return a finished video before you can add it to the website edition.' }); return;
+    res.status(409).json({ error: 'The video group must return a finished video before you can add it to the website edition.' }); return;
   }
   await db.insert(media).values({
     projectId, kind: 'video', objectPath: production.objectPath, filename: production.filename,

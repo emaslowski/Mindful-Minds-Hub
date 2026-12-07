@@ -281,7 +281,7 @@ export default function ProjectReview() {
       queryClient.invalidateQueries({ queryKey: ['studio-video-productions'] });
       queryClient.invalidateQueries({ queryKey: ['studio-video-production', projectId] });
       toast({
-        title: vars.sendToVideoProducer ? 'Sent to Video Producers' : vars.decision === 'approve_and_publish' ? 'Published!' : 'Decision saved',
+        title: vars.sendToVideoProducer ? 'Sent to the video group' : vars.decision === 'approve_and_publish' ? 'Published!' : 'Decision saved',
         description: vars.sendToVideoProducer
           ? 'The project was approved and assigned for video production. It is not published; you will review the video before making a final decision.'
           : vars.decision === 'approve_and_publish'
@@ -717,8 +717,8 @@ export default function ProjectReview() {
                 {productionActive
                   ? 'Already Assigned to Video Production'
                   : production?.status === 'uploaded'
-                    ? replacementUnavailable ? 'Replacement Unavailable' : 'Approve & Send Replacement to Video Producer'
-                    : 'Approve & Send to Video Producer'}
+                    ? replacementUnavailable ? 'Replacement Unavailable' : 'Approve & Send Replacement to the video group'
+                    : 'Approve & Send to the video group'}
               </Button>
               <Button
                 variant="outline"

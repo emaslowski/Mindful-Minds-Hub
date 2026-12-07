@@ -2,7 +2,7 @@ import type { WorkspaceConfig } from './workspaceConfig';
 
 export const RESOURCE_WORKSPACE_CONFIGS: Record<string, WorkspaceConfig> = {
   'Project Manager Plan': {
-    jobGroup: 'Project Managers', emoji: '📋', accent: 'text-[#688a52]', bg: 'bg-green-50 border-green-200',
+    jobGroup: 'Groups & Connections', emoji: '📋', accent: 'text-[#688a52]', bg: 'bg-green-50 border-green-200',
     intro: 'Help your group set clear goals, share responsibilities, and keep its project moving with regular check-ins.',
     tips: ['Agree on goals with your group rather than deciding everything for them.', 'Use job roles or group names, not private information about classmates.', 'Break large goals into small steps with realistic deadlines.', 'Check in kindly, notice progress, and ask your teacher for help when the group is stuck.'],
     sections: [
@@ -19,7 +19,7 @@ export const RESOURCE_WORKSPACE_CONFIGS: Record<string, WorkspaceConfig> = {
     ],
   },
   'Plant demonstration': {
-    jobGroup: 'Plant Demonstrators', emoji: '🌱', accent: 'text-[#688a52]', bg: 'bg-green-50 border-green-200',
+    jobGroup: 'Plants & Gardening', emoji: '🌱', accent: 'text-[#688a52]', bg: 'bg-green-50 border-green-200',
     intro: 'Make a clear, safe demonstration that helps classmates understand how plants grow.',
     tips: ['Show one change at a time and explain what viewers should notice.', 'Use materials available in class; never taste unknown plants.', 'Offer a no-touch or seated way to take part.', 'Check plant facts in reliable sources and list them in the separate Sources tab.'],
     sections: [
@@ -33,7 +33,7 @@ export const RESOURCE_WORKSPACE_CONFIGS: Record<string, WorkspaceConfig> = {
     ],
   },
   'Gardening techniques': {
-    jobGroup: 'Garden Educators', emoji: '🪴', accent: 'text-[#688a52]', bg: 'bg-green-50 border-green-200',
+    jobGroup: 'Plants & Gardening', emoji: '🪴', accent: 'text-[#688a52]', bg: 'bg-green-50 border-green-200',
     intro: 'Teach a practical gardening skill classmates can try safely and adapt.',
     tips: ['Break the skill into small steps and show the finished result.', 'Match plant choices to local conditions; verify advice in the Sources tab.', 'Provide seated, no-lifting, and no-touch options.', 'Wash hands after gardening and ask an adult before using tools.'],
     sections: [
@@ -47,7 +47,7 @@ export const RESOURCE_WORKSPACE_CONFIGS: Record<string, WorkspaceConfig> = {
     ],
   },
   'Language lesson': {
-    jobGroup: 'Language Teachers', emoji: '💬', accent: 'text-[#7b61a8]', bg: 'bg-purple-50 border-purple-200',
+    jobGroup: 'Language Corner', emoji: '💬', accent: 'text-[#7b61a8]', bg: 'bg-purple-50 border-purple-200',
     intro: 'Build a welcoming mini-lesson for practicing useful language with care and accuracy.',
     tips: ['Model the phrase slowly, then at a natural pace.', 'Check pronunciation with a reliable speaker or trusted reference.', 'Treat dialects and cultures respectfully; do not imitate accents for laughs.', 'Let learners practice by speaking, writing, pointing, or listening.'],
     sections: [
@@ -61,7 +61,7 @@ export const RESOURCE_WORKSPACE_CONFIGS: Record<string, WorkspaceConfig> = {
     ],
   },
   'Game section': {
-    jobGroup: 'Game Designers', emoji: '🎲', accent: 'text-[#c4622d]', bg: 'bg-orange-50 border-orange-200',
+    jobGroup: 'Games & Challenges', emoji: '🎲', accent: 'text-[#c4622d]', bg: 'bg-orange-50 border-orange-200',
     intro: 'Design a playable, welcoming game with rules everyone can understand.',
     tips: ['Explain the goal before adding special rules.', 'Test a sample round and fix confusing instructions.', 'Offer ways to join without running, reading aloud, or handling small pieces.', 'Use original content or materials you have permission to use.'],
     sections: [
@@ -75,7 +75,7 @@ export const RESOURCE_WORKSPACE_CONFIGS: Record<string, WorkspaceConfig> = {
     ],
   },
   'Sports Rules': {
-    jobGroup: 'Sports Coaches', emoji: '🏀', accent: 'text-[#c4622d]', bg: 'bg-orange-50 border-orange-200',
+    jobGroup: 'Movement & Sports', emoji: '🏀', accent: 'text-[#c4622d]', bg: 'bg-orange-50 border-orange-200',
     intro: 'Create a beginner-friendly guide that explains how a sport is played, scored, and kept safe and fair.',
     tips: ['Choose one sport and identify the rule set, age group, or league you are explaining.', 'Check rules with an official sports organization or a trusted school resource, and add citations in the Sources tab.', 'Explain unfamiliar terms and include an example of play.', 'Clearly label classroom adaptations rather than presenting them as official rules.'],
     sections: [
@@ -90,7 +90,7 @@ export const RESOURCE_WORKSPACE_CONFIGS: Record<string, WorkspaceConfig> = {
     ],
   },
   'Sports drills': {
-    jobGroup: 'Sports Coaches', emoji: '🏀', accent: 'text-[#c4622d]', bg: 'bg-orange-50 border-orange-200',
+    jobGroup: 'Movement & Sports', emoji: '🏀', accent: 'text-[#c4622d]', bg: 'bg-orange-50 border-orange-200',
     intro: 'Plan an encouraging skill drill with clear steps, safe space, and options for different bodies.',
     tips: ['Warm up gently and stop if anyone feels pain or unwell.', 'Keep equipment and spacing appropriate for the group.', 'Offer seated, slower, and no-contact variations.', 'Use positive feedback focused on effort and practice.'],
     sections: [
@@ -104,7 +104,7 @@ export const RESOURCE_WORKSPACE_CONFIGS: Record<string, WorkspaceConfig> = {
     ],
   },
   'ASMR video': {
-    jobGroup: 'Audio & Video Creators', emoji: '🎧', accent: 'text-[#7b61a8]', bg: 'bg-purple-50 border-purple-200',
+    jobGroup: 'ASMR', emoji: '🎧', accent: 'text-[#7b61a8]', bg: 'bg-purple-50 border-purple-200',
     intro: 'Create a gentle, optional listening experience with deliberate sound and privacy choices.',
     tips: ['Keep playback and recording levels low; avoid sudden or startling sounds.', 'Tell viewers what sounds are coming and let them skip or stop.', 'Use only safe props and clean recording surfaces.', 'Get teacher approval before recording or sharing any link.'],
     sections: [
@@ -118,7 +118,7 @@ export const RESOURCE_WORKSPACE_CONFIGS: Record<string, WorkspaceConfig> = {
     ],
   },
   'Cooking video': {
-    jobGroup: 'Food Video Creators', emoji: '🍳', accent: 'text-[#c4622d]', bg: 'bg-orange-50 border-orange-200',
+    jobGroup: 'Cooking & Healthy Recipes', emoji: '🍳', accent: 'text-[#c4622d]', bg: 'bg-orange-50 border-orange-200',
     intro: 'Script a useful cooking demonstration that puts allergies and kitchen safety first.',
     tips: ['Ask about allergies and follow school food rules before choosing ingredients.', 'An adult supervises all heat, knives, and appliances.', 'Show clean hands, surfaces, and clear food-handling steps.', 'Get teacher approval before filming or sharing; protect everyone’s privacy.'],
     sections: [

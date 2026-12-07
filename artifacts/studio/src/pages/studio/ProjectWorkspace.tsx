@@ -275,7 +275,7 @@ export default function ProjectWorkspace() {
             <div>
               <p className="text-sm font-semibold text-orange-700 mb-1">Under Peer Review</p>
               <p className="text-sm text-orange-800 leading-relaxed">
-                Your project has been sent to the <strong>Editors & Designers</strong> team for peer review. 
+                Your project has been sent for <strong>peer review</strong>. 
                 They'll check your content and give feedback before it goes to your teacher. 
                 You'll be notified once the review is complete.
               </p>
@@ -345,7 +345,7 @@ export default function ProjectWorkspace() {
             {project.status === 'Researching' && (
               <div className="mb-4 bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-800">
                 📚 <strong>Add every source you research here.</strong> Include websites, books, articles — anything you read to learn about your topic.
-                Add your sources and finish your content before sending it to the Editors & Designers for peer review.
+                Add your sources and finish your content before sending it on for review.
               </div>
             )}
             <SourcesPanel

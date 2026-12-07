@@ -256,9 +256,9 @@ router.post(
       res.status(400).json({ error: 'Choose a supported destination page.' }); return;
     }
     const producerJobs = sendToVideoProducer ? await db.select({ id: studioJobsTable.id }).from(studioJobsTable)
-      .where(sql`lower(trim(${studioJobsTable.title})) IN ('video producer', 'video producers', 'videographer', 'videographers')`) : [];
+      .where(sql`lower(${studioJobsTable.title}) LIKE '%video%' OR lower(${studioJobsTable.title}) LIKE '%podcast%'`) : [];
     if (sendToVideoProducer && producerJobs.length !== 1) {
-      res.status(409).json({ error: 'Please keep one Video Producers job group in Jobs before assigning video production.' }); return;
+      res.status(409).json({ error: 'Video production needs exactly one job group with "video" or "podcast" in its name (for example Podcasts & Videos). Check Jobs.' }); return;
     }
     const teacherId = await getTeacherReviewAuthorId(req.studioUser!.id);
     const result = await db.transaction(async (tx) => {

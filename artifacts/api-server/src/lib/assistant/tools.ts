@@ -239,7 +239,7 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
   {
     name: 'list_jobs',
     mode: 'read',
-    description: 'List Studio job groups (for example Writers, Editors & Designers, Video Producers).',
+    description: 'List Studio job groups. By default there is one per homepage center (Student Stories & Blogs, Podcasts & Videos, Art & Drawing Studio …). A group with video or podcast in its name handles video production; an Editors & Designers group, if present, is the peer-review step.',
     inputSchema: obj({}),
     toRequest: () => ({ method: 'GET', path: '/teacher/jobs' }),
     summarize: () => 'List jobs',

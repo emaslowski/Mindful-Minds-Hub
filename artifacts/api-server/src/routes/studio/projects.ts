@@ -318,7 +318,7 @@ router.post(
   requireStudioRole('student'),
   async (req: Request, res: Response) => {
     const id = Number(req.params.id);
-    const { toStatus } = req.body as { toStatus?: string };
+    let { toStatus } = req.body as { toStatus?: string };
 
     const [project] = await db
       .select()
@@ -345,11 +345,10 @@ router.post(
       return;
     }
 
+    // With an Editors & Designers job group the project goes to them for peer
+    // review first; without one it goes straight to the teacher.
     const editorJobId = toStatus === 'Peer Review' ? await resolveEditorialJobId() : null;
-    if (toStatus === 'Peer Review' && editorJobId == null) {
-      res.status(409).json({ error: 'Your teacher needs to configure one Editors & Designers job group before this project can be sent for review. Your work is still saved.' });
-      return;
-    }
+    if (toStatus === 'Peer Review' && editorJobId == null) toStatus = 'Ready for Teacher Review';
 
     const [updated] = await db
       .update(studioProjectsTable)

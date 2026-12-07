@@ -86,7 +86,7 @@ export default function VideoProductionDetail() {
     return (
       <StudioLayout>
         <StudioPage title="Production assignment">
-          <Card className="border-[#d5cabe] bg-[#eee6d8]"><CardContent className="p-5 text-sm text-[#453329]">This workspace is available to the Video Producers group.</CardContent></Card>
+          <Card className="border-[#d5cabe] bg-[#eee6d8]"><CardContent className="p-5 text-sm text-[#453329]">This workspace is for the job group that makes videos (Podcasts & Videos, or any group with video or podcast in its name).</CardContent></Card>
         </StudioPage>
       </StudioLayout>
     );

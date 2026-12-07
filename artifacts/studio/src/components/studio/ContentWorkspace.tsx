@@ -40,7 +40,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   ...RESOURCE_WORKSPACE_CONFIGS,
 
   'Podcast': {
-    jobGroup: 'Podcasters',
+    jobGroup: 'Podcasts & Videos',
     emoji: '🎙️',
     accent: 'text-[#453329]',
     bg: 'bg-amber-50 border-amber-200',
@@ -63,7 +63,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Video production': {
-    jobGroup: 'Video Producers',
+    jobGroup: 'Podcasts & Videos',
     emoji: '🎬',
     accent: 'text-[#c4622d]',
     bg: 'bg-orange-50 border-orange-200',
@@ -86,7 +86,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Blog article': {
-    jobGroup: 'Researchers and Content Writers',
+    jobGroup: 'Student Stories & Blogs',
     emoji: '✍️',
     accent: 'text-[#688a52]',
     bg: 'bg-green-50 border-green-200',
@@ -111,7 +111,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Research summary': {
-    jobGroup: 'Researchers and Content Writers',
+    jobGroup: 'Student Stories & Blogs',
     emoji: '🔬',
     accent: 'text-[#688a52]',
     bg: 'bg-green-50 border-green-200',
@@ -133,7 +133,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Artwork': {
-    jobGroup: 'Artists and Chefs / Editors and Designers',
+    jobGroup: 'Art & Drawing Studio',
     emoji: '🎨',
     accent: 'text-[#c4829a]',
     bg: 'bg-pink-50 border-pink-200',
@@ -155,7 +155,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Directed drawing activity': {
-    jobGroup: 'Artists and Chefs / Editors and Designers',
+    jobGroup: 'Art & Drawing Studio',
     emoji: '✏️',
     accent: 'text-[#c4829a]',
     bg: 'bg-pink-50 border-pink-200',
@@ -177,7 +177,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Wellness activity': {
-    jobGroup: 'Wellness Ambassadors and Peer Mentors',
+    jobGroup: 'Friendship & Belonging',
     emoji: '🌿',
     accent: 'text-[#688a52]',
     bg: 'bg-emerald-50 border-emerald-200',
@@ -199,7 +199,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Coping strategy': {
-    jobGroup: 'Wellness Ambassadors and Peer Mentors',
+    jobGroup: 'Friendship & Belonging',
     emoji: '💚',
     accent: 'text-[#688a52]',
     bg: 'bg-emerald-50 border-emerald-200',
@@ -221,7 +221,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Meditation activity': {
-    jobGroup: 'Wellness Ambassadors and Peer Mentors',
+    jobGroup: 'Friendship & Belonging',
     emoji: '🧘',
     accent: 'text-[#688a52]',
     bg: 'bg-emerald-50 border-emerald-200',
@@ -243,7 +243,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Movement activity': {
-    jobGroup: 'Sports Enthusiasts',
+    jobGroup: 'Movement & Sports',
     emoji: '⚡',
     accent: 'text-[#c4622d]',
     bg: 'bg-orange-50 border-orange-200',
@@ -267,7 +267,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Healthy recipe': {
-    jobGroup: 'Artists and Chefs',
+    jobGroup: 'Cooking & Healthy Recipes',
     emoji: '🥗',
     accent: 'text-[#d4a44c]',
     bg: 'bg-yellow-50 border-yellow-200',
@@ -314,7 +314,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Community event': {
-    jobGroup: 'Community Connection Team',
+    jobGroup: 'School & Community Events',
     emoji: '🤝',
     accent: 'text-[#688a52]',
     bg: 'bg-teal-50 border-teal-200',
@@ -337,7 +337,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'School resource': {
-    jobGroup: 'Technology Team',
+    jobGroup: 'Groups & Connections',
     emoji: '🏫',
     accent: 'text-[#453329]',
     bg: 'bg-slate-50 border-slate-200',
@@ -360,7 +360,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Student resource': {
-    jobGroup: 'Technology Team',
+    jobGroup: 'Groups & Connections',
     emoji: '📚',
     accent: 'text-[#453329]',
     bg: 'bg-slate-50 border-slate-200',
@@ -383,7 +383,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Music production': {
-    jobGroup: 'Music / Sound Keepers',
+    jobGroup: 'Music & Mindful Moments',
     emoji: '🎵',
     accent: 'text-[#c4829a]',
     bg: 'bg-purple-50 border-purple-200',
@@ -405,7 +405,7 @@ const CONFIGS: Record<string, WorkspaceConfig> = {
   },
 
   'Social media campaign': {
-    jobGroup: 'Social Media and Advertising',
+    jobGroup: 'Friendship & Belonging',
     emoji: '📱',
     accent: 'text-[#c4622d]',
     bg: 'bg-rose-50 border-rose-200',

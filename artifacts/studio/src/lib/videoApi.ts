@@ -2,8 +2,9 @@ import { studioFetch } from './studioApi';
 import { uploadVideoContentType } from '@workspace/api-client-react';
 import type { VideoProductionEnvelope, VideoProductionsEnvelope, VideoUploadTicket } from '@workspace/api-client-react';
 
+/** The job group that handles video production: any title with video or podcast in it (e.g. "Podcasts & Videos"). */
 export const isVideoProducer = (jobTitle?: string | null) =>
-  /^(video producers?|videographers?)$/i.test(jobTitle?.trim() ?? '');
+  /video|podcast/i.test(jobTitle ?? '');
 
 export const videoProductions = {
   list: () => studioFetch<VideoProductionsEnvelope>('/studio/video-productions'),

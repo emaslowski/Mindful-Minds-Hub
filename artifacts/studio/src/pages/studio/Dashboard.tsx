@@ -60,7 +60,7 @@ export default function StudentDashboard() {
   return (
     <StudioLayout>
       <StudioPage
-        title={isProducer ? 'Video Producer Command Center' : isEditorGroup ? 'Editors & Designers Command Center' : `Welcome, ${user.displayName}`}
+        title={isProducer || isEditorGroup ? `${user.jobTitle} Command Center` : `Welcome, ${user.displayName}`}
         subtitle={[user.jobTitle, user.teamName, user.cycleName].filter(Boolean).join(' · ')}
         action={
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>

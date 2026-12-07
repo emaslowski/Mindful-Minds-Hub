@@ -183,7 +183,7 @@ export default function VideoEditor() {
     return (
       <StudioLayout>
         <StudioPage title="Video Editor">
-          <div className={card}><p className="text-sm text-[#453329]">The Video Editor is for the Video Producers and the Editors & Designers job groups. Ask your teacher if your group should have it.</p></div>
+          <div className={card}><p className="text-sm text-[#453329]">The Video Editor is for the job group that makes videos (Podcasts & Videos) and for Editors & Designers. Ask your teacher if your group should have it.</p></div>
         </StudioPage>
       </StudioLayout>
     );
