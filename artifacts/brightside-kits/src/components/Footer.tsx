@@ -31,7 +31,7 @@ export function Footer() {
         <div>
           <h3 className="font-display text-lg font-semibold text-cocoa">Contact</h3>
           <ul className="mt-3 space-y-2 text-cocoa-soft">
-            <li><a href={`mailto:${SITE.contactEmail}`} className="hover:text-cocoa">{SITE.contactEmail}</a></li>
+            <li><a href={`mailto:${SITE.contactEmail}`} className="break-all hover:text-cocoa">{SITE.contactEmail}</a></li>
             <li><a href={SITE.hubUrl} target="_blank" rel="noreferrer" className="hover:text-cocoa">Visit {SITE.hubName}</a></li>
           </ul>
         </div>

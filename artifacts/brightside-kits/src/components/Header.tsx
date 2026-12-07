@@ -30,18 +30,19 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-cocoa/10 bg-cream/85 backdrop-blur">
       <Container className="flex h-18 items-center justify-between gap-4 py-2">
-        <Link href="/" className="flex items-center gap-3" aria-label={`${SITE.name} home`} onClick={() => setOpen(false)}>
-          <img src="/logo-cloud.png" alt="" width={1200} height={785} className="h-12 w-auto sm:h-16" />
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={`${SITE.name} home`} onClick={() => setOpen(false)}>
+          {/* shrink-0: in this flex row the wide nav would otherwise squeeze the logo narrower than its height allows. */}
+          <img src="/logo-cloud.png" alt="" width={1200} height={785} className="h-12 w-auto shrink-0 sm:h-16" />
         </Link>
 
-        <nav className="hidden items-center gap-4 lg:flex xl:gap-5" aria-label="Main">
+        <nav className="hidden items-center gap-5 xl:flex" aria-label="Main">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => rescrollIfSame(item.href)}
               className={clsx(
-                'whitespace-nowrap font-display text-sm font-medium text-cocoa-soft transition hover:text-cocoa xl:text-[15px]',
+                'whitespace-nowrap font-display text-[15px] font-medium text-cocoa-soft transition hover:text-cocoa',
                 location === item.href && 'text-cocoa',
               )}
             >
@@ -54,7 +55,7 @@ export function Header() {
 
         <button
           type="button"
-          className="rounded-full p-2 text-cocoa lg:hidden"
+          className="rounded-full p-2 text-cocoa xl:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -65,7 +66,7 @@ export function Header() {
       </Container>
 
       {open && (
-        <nav id="mobile-nav" className="border-t border-cocoa/10 bg-cream lg:hidden" aria-label="Main">
+        <nav id="mobile-nav" className="border-t border-cocoa/10 bg-cream xl:hidden" aria-label="Main">
           <Container className="flex flex-col gap-1 py-3">
             {NAV.map((item) => (
               <Link
