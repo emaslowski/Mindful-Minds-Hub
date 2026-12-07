@@ -7,6 +7,11 @@ import { HomeUpdates } from "@/components/HomeUpdates";
 import { HomeCrafts } from "@/components/HomeCrafts";
 import { useSiteContent } from "@/lib/siteContent";
 
+/** Tile images are either a file from the built-in tile set or the address of a picture uploaded through the Site Assistant. */
+function tileImageSrc(image: string): string {
+  return image.startsWith("/") || image.startsWith("http") ? image : `/assets/bright/${image}`;
+}
+
 const TILE_COLORS = ["bg-muted/30", "bg-secondary/20", "bg-accent/25", "bg-accent/25", "bg-secondary/20", "bg-muted/30", "bg-secondary/20", "bg-muted/30", "bg-accent/25", "bg-secondary/20", "bg-muted/30", "bg-accent/25", "bg-secondary/20", "bg-muted/30"];
 
 function SectionHeading({ children, id }: { children: string; id?: string }) {
@@ -24,6 +29,7 @@ export default function Home() {
   const centers = useSiteContent("home.centers");
   const creatorRoles = useSiteContent("home.creatorRoles");
   const processSteps = useSiteContent("home.processSteps");
+  const photo = useSiteContent("home.photo");
   const [bannerLine1, ...bannerRest] = hero.bannerTagline.split(/(?<=\.)\s+/);
   return (
     <div className="home-page w-full pb-8">
@@ -45,6 +51,13 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      {photo.url && (
+        <figure className="mx-auto mb-8 w-full max-w-6xl px-2 md:mb-10" data-testid="home-photo">
+          <img src={photo.url} alt={photo.caption} className="max-h-[440px] w-full rounded-2xl object-cover" />
+          {photo.caption && <figcaption className="mt-2 text-center text-sm text-foreground/75">{photo.caption}</figcaption>}
+        </figure>
+      )}
 
       <div className="mx-auto mb-8 flex w-full max-w-6xl flex-col items-start gap-3 border-y border-border px-3 py-4 sm:flex-row sm:items-center md:mb-10 md:px-6">
         <div className="hidden shrink-0 items-center md:flex" aria-hidden="true">
@@ -73,7 +86,7 @@ export default function Home() {
             >
               <Card className={`flex min-h-24 items-center gap-3 border-border/70 ${TILE_COLORS[index % TILE_COLORS.length]} p-3 transition-transform group-hover:-translate-y-0.5 group-hover:shadow-md`}>
                 <img
-                  src={`/assets/bright/${center.image}`}
+                  src={tileImageSrc(center.image)}
                   alt=""
                   className="h-16 w-20 shrink-0 rounded-xl object-cover sm:h-20 sm:w-24"
                   loading="lazy"

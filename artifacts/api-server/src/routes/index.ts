@@ -22,6 +22,7 @@ import sectionsRouter from "./sections";
 import craftsRouter from "./crafts";
 import kitOrdersRouter from "./kitOrders";
 import kitSchoolsRouter from "./kitSchools";
+import siteImagesRouter from "./siteImages";
 // Studio routes
 import studioAuthRouter from "./studio/auth";
 import studioProjectsRouter from "./studio/projects";
@@ -48,6 +49,7 @@ const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(hubAccessRouter);
+router.use(siteImagesRouter);
 router.use(authRouter);
 router.use(anonymousAccessRouter);
 router.use(blogRouter);

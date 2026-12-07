@@ -330,6 +330,28 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
     summarize: (i) => `Update site text: ${SITE_CONTENT[i.key as keyof typeof SITE_CONTENT]?.label ?? i.key}`,
   },
   {
+    name: 'set_site_logo',
+    mode: 'write',
+    description: 'Show a picture as the site logo in the top-left corner of every page, next to the site name. Use the address of a picture the teacher attached in this chat (it starts with /api/site-images/). An empty url puts the default sun icon back.',
+    inputSchema: obj({
+      url: str('The attached picture\'s address, starting with /api/site-images/, or "" to remove the logo.'),
+      alt: str('A few words describing the picture for screen readers, e.g. "Maple Street School crest".', { maxLength: 120 }),
+    }, ['url']),
+    toRequest: (i) => ({ method: 'PUT', path: '/teacher/site-content/site.logo', body: { value: { url: String(i.url ?? ''), alt: String(i.alt ?? '') } } }),
+    summarize: (i) => (i.url ? 'Set the site logo to the attached picture' : 'Remove the site logo'),
+  },
+  {
+    name: 'set_home_photo',
+    mode: 'write',
+    description: 'Show a photo under the headline on the homepage, with an optional caption. Use the address of a picture the teacher attached in this chat (it starts with /api/site-images/). An empty url removes the photo.',
+    inputSchema: obj({
+      url: str('The attached picture\'s address, starting with /api/site-images/, or "" to remove the photo.'),
+      caption: str('A short caption shown under the photo, or "".', { maxLength: 200 }),
+    }, ['url']),
+    toRequest: (i) => ({ method: 'PUT', path: '/teacher/site-content/home.photo', body: { value: { url: String(i.url ?? ''), caption: String(i.caption ?? '') } } }),
+    summarize: (i) => (i.url ? 'Show the attached photo on the homepage' : 'Remove the homepage photo'),
+  },
+  {
     name: 'reset_site_content',
     mode: 'write',
     description: 'Put one editable site entry back to its original default text.',

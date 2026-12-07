@@ -6,7 +6,8 @@
  *   POST   /teacher/assistant/conversations
  *   GET    /teacher/assistant/conversations/:id
  *   DELETE /teacher/assistant/conversations/:id
- *   POST   /teacher/assistant/conversations/:id/messages   (Server-Sent Events)
+ *   POST   /teacher/assistant/uploads                       (raw image bytes → { url, name })
+ *   POST   /teacher/assistant/conversations/:id/messages   (Server-Sent Events; body { text, image? })
  *   POST   /teacher/assistant/actions/:id/apply
  *   POST   /teacher/assistant/actions/:id/decline
  *
@@ -19,8 +20,9 @@ import {
   assistantUsageTable,
 } from '@workspace/db/schema';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
-import { Router, type Request, type Response } from 'express';
+import express, { Router, type Request, type Response } from 'express';
 import { requireStudioRole } from '../../../middlewares/studioAuthMiddleware';
+import { SITE_IMAGE_MAX_BYTES, SITE_IMAGE_TYPES, parseSiteImageUrl, saveSiteImage } from '../../../lib/siteImages';
 import { sendMail } from '../../../lib/mail';
 import { ownerEmails } from '../../../lib/notifications';
 import {
@@ -272,13 +274,42 @@ router.delete('/teacher/assistant/conversations/:id', teacherOnly, async (req: R
   res.json({ success: true });
 });
 
+/**
+ * A picture attached to a chat message: the raw image bytes are the request
+ * body (Content-Type image/png, image/jpeg, image/gif or image/webp). The
+ * reply gives the address to send with the message. Teachers who may use the
+ * assistant may upload; the picture is public once a change that uses it is
+ * applied, and harmless otherwise.
+ */
+router.post('/teacher/assistant/uploads', teacherOnly, express.raw({ type: Object.keys(SITE_IMAGE_TYPES), limit: SITE_IMAGE_MAX_BYTES }), async (req: Request, res: Response) => {
+  if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+    res.status(400).json({ error: 'Choose a PNG, JPEG, GIF or WebP picture.' }); return;
+  }
+  const access = await getAssistantAccess(req.studioUser!);
+  if (!access.allowed) { res.status(403).json({ error: access.message, code: access.reason }); return; }
+  try {
+    const saved = await saveSiteImage(req.body);
+    const rawName = String(req.get('x-file-name') ?? '').replace(/[\\/\x00-\x1f\x7f]/g, '').trim().slice(0, 80);
+    res.status(201).json({ url: saved.url, name: rawName || saved.name, size: saved.size, contentType: saved.contentType });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'The picture could not be saved.' });
+  }
+});
+
 router.post('/teacher/assistant/conversations/:id/messages', teacherOnly, async (req: Request, res: Response) => {
   const id = positiveId(req.params.id);
   const conversation = id ? await ownConversation(req, id) : null;
   if (!conversation) { res.status(404).json({ error: 'Conversation not found' }); return; }
-  const { text } = (req.body ?? {}) as { text?: unknown };
+  const { text, image } = (req.body ?? {}) as { text?: unknown; image?: unknown };
   if (typeof text !== 'string' || !text.trim()) { res.status(400).json({ error: 'Type a message first.' }); return; }
   if (text.length > MAX_MESSAGE_CHARS) { res.status(400).json({ error: `Keep messages under ${MAX_MESSAGE_CHARS} characters.` }); return; }
+  let attachment: { url: string; name: string; imageName: string } | null = null;
+  if (image !== undefined && image !== null) {
+    const { url, name } = (typeof image === 'object' ? image : {}) as { url?: unknown; name?: unknown };
+    const imageName = parseSiteImageUrl(url);
+    if (!imageName) { res.status(400).json({ error: 'The attached picture was not uploaded. Attach it again.' }); return; }
+    attachment = { url: String(url), name: (typeof name === 'string' && name.trim() ? name.trim() : imageName).slice(0, 80), imageName };
+  }
   if (!isAssistantConfigured()) {
     res.status(503).json({ error: 'The Site Assistant is not set up yet. The site owner needs to add the ANTHROPIC_API_KEY setting.' }); return;
   }
@@ -306,6 +337,7 @@ router.post('/teacher/assistant/conversations/:id/messages', teacherOnly, async 
       teacherName: teacherName(req),
       caller: siteCallerFromRequest(req),
       userText: text.trim(),
+      attachment,
       emit: (event) => { if (!closed) res.write(`data: ${JSON.stringify(event)}\n\n`); },
     });
   } finally {

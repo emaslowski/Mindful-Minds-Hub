@@ -46,7 +46,7 @@ export const SITE_CONTENT = {
   'home.centers': entry({
     label: 'Homepage center tiles',
     page: 'Home',
-    description: 'The grid of tiles on the homepage. Each tile has a title, a one-line description, the page it links to (href, a path on this site like /connect), and an image file name from the site\'s tile set (tile-1.jpg … tile-13.jpg). Reorder, reword, add or remove tiles.',
+    description: 'The grid of tiles on the homepage. Each tile has a title, a one-line description, the page it links to (href, a path on this site like /connect), and an image: a file name from the site\'s tile set (tile-1.jpg … tile-13.jpg) or the address of a photo uploaded through the Site Assistant (starts with /api/site-images/). Reorder, reword, add or remove tiles.',
     default: [
       { title: 'Student Stories & Blogs', description: 'Ideas, encouragement, and student voices.', href: '/connect', image: 'tile-1.jpg' },
       { title: 'Podcasts & Videos', description: 'Listen, watch, and learn from peers.', href: '/listen/podcast', image: 'tile-2.jpg' },
@@ -64,6 +64,18 @@ export const SITE_CONTENT = {
       { title: 'Groups & Connections', description: 'Find teacher-approved ways to join in.', href: '/connect', image: 'tile-13.jpg' },
       { title: 'ASMR', description: 'Listen to gentle, teacher-approved sounds created by students.', href: '/listen/asmr', image: 'tile-8.jpg' },
     ],
+  }),
+  'home.photo': entry({
+    label: 'Homepage photo',
+    page: 'Home',
+    description: 'An optional photo shown under the headline on the homepage, with a short caption. url is the address of a picture uploaded through the Site Assistant (attach it in the chat; it starts with /api/site-images/). Leave url empty to show no photo.',
+    default: { url: '', caption: '' },
+  }),
+  'site.logo': entry({
+    label: 'Site logo (top-left corner of every page)',
+    page: 'Every page',
+    description: 'The logo picture next to the site name in the header. url is the address of a picture uploaded through the Site Assistant (attach it in the chat and ask for it to become the logo; it starts with /api/site-images/), or empty to show the default sun icon. alt is a few words describing the picture for screen readers.',
+    default: { url: '', alt: '' },
   }),
   'home.creatorRoles': entry({
     label: 'Homepage "who creates" roles',

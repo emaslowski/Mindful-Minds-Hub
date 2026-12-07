@@ -15,6 +15,7 @@ import {
 } from '@workspace/db/schema';
 import { and, eq, inArray } from 'drizzle-orm';
 import { logger } from '../logger';
+import { readSiteImage } from '../siteImages';
 import { SYSTEM_PROMPT } from './prompt';
 import { callSiteApi, formatToolResult, type SiteCaller } from './siteApi';
 import { anthropicToolDefinitions, toolsByName } from './tools';
@@ -71,7 +72,30 @@ export interface TurnParams {
   teacherName: string;
   caller: SiteCaller;
   userText: string;
+  /** A picture the teacher attached, already stored under /api/site-images/. */
+  attachment?: { url: string; name: string; imageName: string } | null;
   emit: (event: AssistantEvent) => void;
+}
+
+/** Pictures larger than this are described by address only; the model does not look at them. */
+const MAX_VISION_BYTES = 4 * 1024 * 1024;
+
+async function attachmentBlocks(att: NonNullable<TurnParams['attachment']>): Promise<Anthropic.Beta.BetaContentBlockParam[]> {
+  const blocks: Anthropic.Beta.BetaContentBlockParam[] = [];
+  const stored = await readSiteImage(att.imageName).catch(() => null);
+  if (stored && stored.bytes.length <= MAX_VISION_BYTES && ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(stored.contentType)) {
+    blocks.push({
+      type: 'image',
+      source: { type: 'base64', media_type: stored.contentType as 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp', data: stored.bytes.toString('base64') },
+    });
+  }
+  blocks.push({
+    type: 'text',
+    text: `[Attached picture "${att.name}". It is already uploaded to this website at the address ${att.url}. ` +
+      'To use it: set_site_logo makes it the header logo, set_home_photo shows it on the homepage, or put that address in a homepage tile\'s image (update_site_content on home.centers). ' +
+      'If the teacher did not say where it goes, ask.]',
+  });
+  return blocks;
 }
 
 export async function runAssistantTurn(params: TurnParams): Promise<void> {
@@ -90,9 +114,13 @@ export async function runAssistantTurn(params: TurnParams): Promise<void> {
     const note = await buildSiteNote(conversation.id);
     const userContent: Anthropic.Beta.BetaContentBlockParam[] = [];
     if (note) userContent.push({ type: 'text', text: note });
+    if (params.attachment) userContent.push(...(await attachmentBlocks(params.attachment)));
     userContent.push({ type: 'text', text: `${turnContext(params.teacherName)}\n\n${params.userText}` });
     messages.push({ role: 'user', content: userContent });
-    transcript.push({ kind: 'user', text: params.userText, at: now() });
+    transcript.push({
+      kind: 'user', text: params.userText, at: now(),
+      ...(params.attachment ? { image: { url: params.attachment.url, name: params.attachment.name } } : {}),
+    });
 
     const anthropic = getClient();
     let assistantText = '';

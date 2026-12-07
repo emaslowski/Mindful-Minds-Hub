@@ -29,8 +29,8 @@ const CODE_PATTERN = /^[A-Z0-9-]{4,32}$/;
 const CACHE_MS = 15_000;
 const COOKIE_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000;
 
-/** Paths that stay open: health checks, the code endpoint itself, and the kits site's API. */
-const OPEN_PREFIXES = ['/api/healthz', '/api/hub-access', '/api/kits/'];
+/** Paths that stay open: health checks, the code endpoint itself, the kits site's API, and the site's own pictures (the logo shows on the code page). */
+const OPEN_PREFIXES = ['/api/healthz', '/api/hub-access', '/api/kits/', '/api/site-images/'];
 
 export interface HubAccessSetting {
   /** Normalized code, or '' when the hub is open. */

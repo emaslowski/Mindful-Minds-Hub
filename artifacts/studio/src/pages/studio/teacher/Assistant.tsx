@@ -9,13 +9,14 @@ import { cn } from '@/lib/utils';
 import {
   assistantApi,
   streamAssistantMessage,
+  uploadAssistantImage,
   type AssistantAccess,
   type AssistantAction,
   type AssistantPlan,
   type TranscriptItem,
 } from '@/lib/assistantApi';
 import {
-  AlertTriangle, Check, ChevronDown, ChevronRight, Loader2, MessageSquarePlus, Plus,
+  AlertTriangle, Check, ChevronDown, ChevronRight, ImagePlus, Loader2, MessageSquarePlus, Plus,
   Search, Send, Sparkles, Trash2, X,
 } from 'lucide-react';
 
@@ -23,8 +24,43 @@ const STARTERS = [
   'What is waiting for my review right now?',
   'Approve all pending comments that are kind and on topic.',
   'Fix the spelling in the Learn page titled "…"',
-  'Who is this month\'s Featured Artist?',
+  'Attach our school logo and make it the site logo.',
 ];
+
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const MAX_SIDE = 1600;
+
+interface PendingImage { blob: Blob; name: string; preview: string }
+
+/**
+ * Shrinks a big photo in the browser before upload (longest side 1600 px) so
+ * the stored picture, and what the assistant looks at, stay small. PNG stays
+ * PNG so logos keep their transparency; GIFs are sent as they are.
+ */
+async function prepareImage(file: File): Promise<PendingImage> {
+  if (!IMAGE_TYPES.includes(file.type)) throw new Error('Choose a PNG, JPEG, GIF or WebP picture.');
+  const small = file.size <= 1.5 * 1024 * 1024;
+  if (file.type === 'image/gif' || (small && file.size <= MAX_UPLOAD_BYTES)) {
+    const bitmap = await createImageBitmap(file).catch(() => null);
+    if (!bitmap || Math.max(bitmap.width, bitmap.height) <= MAX_SIDE || file.type === 'image/gif') {
+      if (file.size > MAX_UPLOAD_BYTES) throw new Error('Choose a picture smaller than 8 MB.');
+      return { blob: file, name: file.name, preview: URL.createObjectURL(file) };
+    }
+  }
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const type = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.88));
+  if (!blob) throw new Error('The picture could not be read.');
+  if (blob.size > MAX_UPLOAD_BYTES) throw new Error('Choose a picture smaller than 8 MB.');
+  const name = file.name.replace(/\.[^.]+$/, '') + (type === 'image/png' ? '.png' : '.jpg');
+  return { blob, name, preview: URL.createObjectURL(blob) };
+}
 
 export default function Assistant() {
   const { user, isLoading } = useRequireStudioRole('teacher');
@@ -37,7 +73,23 @@ export default function Assistant() {
   const [liveActions, setLiveActions] = useState<Record<number, AssistantAction>>({});
   const [streaming, setStreaming] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [attachment, setAttachment] = useState<PendingImage | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  async function pickImage(file: File | undefined) {
+    if (!file) return;
+    try {
+      const next = await prepareImage(file);
+      setAttachment((cur) => { if (cur) URL.revokeObjectURL(cur.preview); return next; });
+    } catch (err) {
+      toast({ title: 'That picture cannot be attached', description: err instanceof Error ? err.message : 'Try another file.', variant: 'destructive' });
+    }
+  }
+
+  function clearAttachment() {
+    setAttachment((cur) => { if (cur) URL.revokeObjectURL(cur.preview); return null; });
+  }
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const status = useQuery({ queryKey: ['assistant-status'], queryFn: assistantApi.status, enabled: !!user });
@@ -101,7 +153,8 @@ export default function Assistant() {
   }, [conversation.data, liveActions]);
 
   async function send(text: string) {
-    const message = text.trim();
+    const pending = attachment;
+    const message = text.trim() || (pending ? 'Here is a picture.' : '');
     if (!message || streaming) return;
     let id = activeId;
     if (id == null) {
@@ -109,15 +162,26 @@ export default function Assistant() {
       qc.invalidateQueries({ queryKey: ['assistant-conversations'] });
       id = c.id; setActiveId(id);
     }
-    setDraft('');
     setStreaming(true);
     const at = new Date().toISOString();
-    setLiveItems((items) => [...items, { kind: 'user', text: message, at }]);
+    let image: { url: string; name: string } | null = null;
+    if (pending) {
+      try {
+        image = await uploadAssistantImage(pending.blob, pending.name);
+      } catch (err) {
+        setStreaming(false);
+        toast({ title: 'The picture could not be uploaded', description: err instanceof Error ? err.message : 'Try again.', variant: 'destructive' });
+        return;
+      }
+      clearAttachment();
+    }
+    setDraft('');
+    setLiveItems((items) => [...items, { kind: 'user', text: message, at, ...(image ? { image } : {}) }]);
     let buffer = '';
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      for await (const event of streamAssistantMessage(id, message, controller.signal)) {
+      for await (const event of streamAssistantMessage(id, message, controller.signal, image)) {
         if (event.type === 'text') {
           buffer += event.delta; setLiveText(buffer);
         } else if (event.type === 'tool') {
@@ -261,12 +325,41 @@ export default function Assistant() {
           </div>
 
           <form onSubmit={onSubmit} className="border-t border-[#d5cabe] bg-[#f5efe5] px-4 sm:px-6 py-3">
+            {attachment && (
+              <div className="max-w-3xl mx-auto mb-2 flex items-center gap-3 rounded-lg border border-[#d5cabe] bg-white px-3 py-2">
+                <img src={attachment.preview} alt="" className="h-12 w-12 rounded-md object-cover" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm text-[#453329]">{attachment.name}</p>
+                  <p className="text-[11px] text-[#688a52]">Attached. Tell the assistant where it goes: the site logo, the homepage photo, or a homepage tile.</p>
+                </div>
+                <Button type="button" size="icon" variant="ghost" onClick={clearAttachment} aria-label="Remove picture"><X className="h-4 w-4" /></Button>
+              </div>
+            )}
             <div className="max-w-3xl mx-auto flex items-end gap-2">
+              <input
+                ref={fileRef}
+                type="file"
+                accept={IMAGE_TYPES.join(',')}
+                className="hidden"
+                onChange={(e) => { void pickImage(e.target.files?.[0]); e.target.value = ''; }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="border-[#d5cabe] bg-white text-[#453329]"
+                disabled={!canType}
+                onClick={() => fileRef.current?.click()}
+                aria-label="Attach a picture"
+                title="Attach a picture (logo or photo)"
+              >
+                <ImagePlus className="h-4 w-4" />
+              </Button>
               <Textarea
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={onKeyDown}
-                placeholder={!configured ? 'Assistant not available yet' : blocked ? 'Your plan has no requests left this month' : 'Ask the assistant to look something up or change the website…'}
+                placeholder={!configured ? 'Assistant not available yet' : blocked ? 'Your plan has no requests left this month' : attachment ? 'Where should this picture go?' : 'Ask the assistant to look something up or change the website…'}
                 disabled={!canType}
                 rows={2}
                 className="flex-1 resize-none bg-white border-[#d5cabe] focus-visible:ring-[#c4622d]"
@@ -274,12 +367,12 @@ export default function Assistant() {
               {streaming ? (
                 <Button type="button" variant="outline" onClick={() => abortRef.current?.abort()} className="border-[#d5cabe]">Stop</Button>
               ) : (
-                <Button type="submit" disabled={!draft.trim() || !canType} className="bg-[#c4622d] hover:bg-[#a9521f] text-white" aria-label="Send">
+                <Button type="submit" disabled={(!draft.trim() && !attachment) || !canType} className="bg-[#c4622d] hover:bg-[#a9521f] text-white" aria-label="Send">
                   <Send className="h-4 w-4" />
                 </Button>
               )}
             </div>
-            <p className="max-w-3xl mx-auto mt-1.5 text-[11px] text-[#9a8b7c]">Enter to send, Shift+Enter for a new line. The assistant can make mistakes; read each change before applying it.</p>
+            <p className="max-w-3xl mx-auto mt-1.5 text-[11px] text-[#9a8b7c]">Enter to send, Shift+Enter for a new line. Attach a picture to add a logo or photo. The assistant can make mistakes; read each change before applying it.</p>
           </form>
         </section>
       </div>
@@ -355,7 +448,14 @@ function TranscriptRow({ item, action, onDecide, deciding }: {
     case 'user':
       return (
         <div className="flex justify-end">
-          <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#453329] text-[#f5efe5] px-4 py-2.5 text-sm whitespace-pre-wrap">{item.text}</div>
+          <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#453329] text-[#f5efe5] px-4 py-2.5 text-sm whitespace-pre-wrap">
+            {item.image && (
+              <a href={item.image.url} target="_blank" rel="noreferrer" className="mb-2 block">
+                <img src={item.image.url} alt={item.image.name} className="max-h-40 max-w-full rounded-lg bg-white/10 object-contain" />
+              </a>
+            )}
+            {item.text}
+          </div>
         </div>
       );
     case 'assistant':

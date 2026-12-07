@@ -25,8 +25,15 @@ export interface AssistantAction {
   decidedAt: string | null;
 }
 
+export interface AttachedImage {
+  /** Address on this site, /api/site-images/<name>. */
+  url: string;
+  /** The teacher's file name, for the chat bubble. */
+  name: string;
+}
+
 export type TranscriptItem =
-  | { kind: 'user'; text: string; at: string }
+  | { kind: 'user'; text: string; at: string; image?: AttachedImage }
   | { kind: 'assistant'; text: string; at: string }
   | { kind: 'tool'; name: string; summary: string; ok: boolean; at: string }
   | { kind: 'action'; actionId: number; at: string }
@@ -132,16 +139,30 @@ export const assistantApi = {
  * The server answers with Server-Sent Events over a POST, so this reads the
  * body manually rather than using EventSource (which only supports GET).
  */
+/** Uploads a picture to attach to a message; the raw bytes are the body. */
+export async function uploadAssistantImage(file: Blob, name: string): Promise<AttachedImage> {
+  const res = await fetch('/api/teacher/assistant/uploads', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': file.type, 'X-File-Name': name.replace(/[^\x20-\x7e]/g, '').slice(0, 80) },
+    body: file,
+  });
+  const body = (await res.json().catch(() => ({}))) as Partial<AttachedImage> & { error?: string };
+  if (!res.ok || !body.url) throw new Error(body.error ?? `The picture could not be uploaded (${res.status}).`);
+  return { url: body.url, name: body.name ?? name };
+}
+
 export async function* streamAssistantMessage(
   conversationId: number,
   text: string,
   signal?: AbortSignal,
+  image?: AttachedImage | null,
 ): AsyncGenerator<AssistantEvent> {
   const res = await fetch(`/api/teacher/assistant/conversations/${conversationId}/messages`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify(image ? { text, image } : { text }),
     signal,
   });
   if (!res.ok || !res.body) {

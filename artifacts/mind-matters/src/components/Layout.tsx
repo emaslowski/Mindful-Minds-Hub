@@ -5,6 +5,7 @@ import { Button } from "@workspace/mind-matters-ds/components/ui/button";
 import { CheckCircle, Home, LogIn, LogOut, PenLine, Star, Sun, User } from "lucide-react";
 import { ContentComments, normalizePublicCommentSection } from "@/components/ContentComments";
 import { useSiteSections } from "@/lib/sections";
+import { useSiteContent } from "@/lib/siteContent";
 
 const BUILT_IN_LINKS = [
   { href: "/", label: "Home" },
@@ -16,6 +17,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const { user, isAuthenticated, logout } = useAuth();
   const { data: customSections } = useSiteSections();
+  // A logo picture set through the Site Assistant replaces the sun icon.
+  const logo = useSiteContent("site.logo");
   // Teacher-created sections slot in after the built-in links.
   const mainLinks = [
     ...BUILT_IN_LINKS,
@@ -45,7 +48,11 @@ export function Layout({ children }: { children: ReactNode }) {
           aria-label="The Brightside Wellness Project LLC, home"
           className="flex items-center gap-2 self-center rounded-md text-foreground transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring md:self-auto"
         >
-          <Sun aria-hidden="true" className="h-9 w-9 fill-accent/50 text-accent" />
+          {logo.url ? (
+            <img src={logo.url} alt={logo.alt} className="h-10 w-auto max-w-[160px] object-contain sm:h-12" data-testid="img-site-logo" />
+          ) : (
+            <Sun aria-hidden="true" className="h-9 w-9 fill-accent/50 text-accent" />
+          )}
           <span className="flex flex-col leading-tight">
             <span className="font-serif text-xl font-bold sm:text-2xl">The Brightside Wellness Project LLC</span>
           </span>

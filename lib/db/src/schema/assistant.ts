@@ -114,7 +114,7 @@ export type AssistantMembership = typeof assistantMembershipsTable.$inferSelect;
 export type AssistantAccessRequest = typeof assistantAccessRequestsTable.$inferSelect;
 
 export type AssistantTranscriptItem =
-  | { kind: 'user'; text: string; at: string }
+  | { kind: 'user'; text: string; at: string; image?: { url: string; name: string } }
   | { kind: 'assistant'; text: string; at: string }
   | { kind: 'tool'; name: string; summary: string; ok: boolean; at: string }
   | { kind: 'action'; actionId: number; at: string }
