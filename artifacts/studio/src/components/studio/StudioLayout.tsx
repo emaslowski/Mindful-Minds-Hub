@@ -8,7 +8,7 @@ import { isEditorialGroup } from '@/lib/editorialRole';
 import {
   LayoutDashboard, FolderOpen, Users, Star, Send, BookOpen,
   LogOut, Globe, ClipboardCheck, BarChart3, RefreshCw,
-  Briefcase, CalendarDays, ChevronRight, Settings, KeyRound, Menu, X, Film, Image, Sparkles, FlaskConical, Scissors,
+  Briefcase, CalendarDays, ChevronRight, Settings, KeyRound, Menu, X, Film, Image, Sparkles, FlaskConical, Scissors, Clapperboard,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { isVideoProducer } from '@/lib/videoApi';
@@ -24,6 +24,7 @@ const STUDENT_NAV: NavItem[] = [
   { href: '/studio/projects', label: 'My Projects', icon: <FolderOpen className="h-4 w-4" /> },
   { href: '/studio/peer-reviews', label: 'Peer Reviews', icon: <ClipboardCheck className="h-4 w-4" /> },
   { href: '/studio/video-productions', label: 'Video Productions', icon: <Film className="h-4 w-4" /> },
+  { href: '/studio/video-editor', label: 'Video Editor', icon: <Clapperboard className="h-4 w-4" /> },
   { href: '/studio/handoff/new', label: 'Handoffs', icon: <RefreshCw className="h-4 w-4" /> },
   { href: '/studio/coding-lab', label: 'Coding Lab', icon: <FlaskConical className="h-4 w-4" /> },
   { href: '/studio/portfolio', label: 'My Portfolio', icon: <Star className="h-4 w-4" /> },
@@ -68,7 +69,8 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
     : [];
   const nav = user?.role === 'teacher' ? [...TEACHER_NAV, ...ownerNav] : STUDENT_NAV.map((item) =>
     (isEditorGroup || isProducer) && item.href === '/studio' ? { ...item, label: 'Command Center' } : item)
-    .filter((item) => item.href !== '/studio/video-productions' || isProducer);
+    .filter((item) => item.href !== '/studio/video-productions' || isProducer)
+    .filter((item) => item.href !== '/studio/video-editor' || isProducer || isEditorGroup);
   const dashboardRoot = user?.role === 'teacher' ? '/studio/teacher' : '/studio';
   const pendingReviewCount = peerReviewQueue?.projects.filter((project) => project.status === 'Peer Review').length ?? 0;
 

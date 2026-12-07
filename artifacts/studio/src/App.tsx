@@ -18,6 +18,7 @@ import HandoffNew from '@/pages/studio/HandoffNew';
 import IncomingHandoffs from '@/pages/studio/IncomingHandoffs';
 import VideoProductions from '@/pages/studio/VideoProductions';
 import VideoProductionDetail from '@/pages/studio/VideoProductionDetail';
+import VideoEditor from '@/pages/studio/VideoEditor';
 import CodingLab from '@/pages/studio/CodingLab';
 import CodingLabLesson from '@/pages/studio/CodingLabLesson';
 
@@ -54,6 +55,8 @@ function StudioRouter() {
       <Route path="/studio/login" component={StudioLogin} />
 
       {/* Student routes */}
+      <Route path="/studio/video-editor/:projectId" component={VideoEditor} />
+      <Route path="/studio/video-editor" component={VideoEditor} />
       <Route path="/studio/video-productions/:projectId" component={VideoProductionDetail} />
       <Route path="/studio/video-productions" component={VideoProductions} />
       <Route path="/studio/projects/:id" component={ProjectWorkspace} />

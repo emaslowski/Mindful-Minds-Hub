@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, ArrowLeft, CheckCircle, Download, Film, LockKeyhole, Upload } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCircle, Clapperboard, Download, Film, LockKeyhole, Upload } from 'lucide-react';
 import { StudioLayout, StudioPage } from '@/components/studio/StudioLayout';
 import { useRequireStudioRole } from '@/hooks/useStudioAuth';
 import { useVideoProduction } from '@/hooks/useVideoProductions';
@@ -237,6 +237,10 @@ export default function VideoProductionDetail() {
                   <p className="text-sm font-medium text-[#688a52]">Video sent to the teacher. This assignment is read-only until the teacher requests a replacement.</p>
                 ) : isAssigned ? (
                   <div className="space-y-3">
+                    <Link href={`/studio/video-editor/${projectId}`} className="flex w-full items-center justify-center gap-2 rounded-full border border-[#688a52] bg-white px-4 py-2 text-sm font-medium text-[#453329] hover:bg-[#eee6d8]">
+                      <Clapperboard className="h-4 w-4 text-[#688a52]" /> Open the Video Editor
+                    </Link>
+                    <p className="text-center text-xs text-[#688a52]">Trim clips, add a title page and music, then send the finished video from there. Or upload a finished file below.</p>
                     <div className="space-y-2">
                       <Label htmlFor="production-video-file" className="text-sm text-[#453329]">Select video file</Label>
                       <Input
